@@ -1,6 +1,6 @@
 # FileCodeBox API 文档
 
-## API 版本: 2.1.0
+## API 版本: 2.5.6
 
 ## 目录
 - [认证](#认证)
@@ -13,6 +13,29 @@
 
 ```
 Authorization: Bearer <token>
+```
+
+### 获取 Token
+
+当管理面板关闭了游客上传（`openUpload=0`）时，需要先登录获取 token：
+
+```bash
+curl -X POST "http://localhost:12345/admin/login" \
+  -H "Content-Type: application/json" \
+  -d '{"password": "<初始化时设置的管理员密码>"}'
+```
+
+**响应示例：**
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "detail": {
+    "token": "xxx.xxx.xxx",
+    "token_type": "Bearer"
+  }
+}
 ```
 
 ## 分享接口
@@ -29,17 +52,31 @@ Authorization: Bearer <token>
 |-------|------|------|--------|------|
 | text | string | 是 | - | 要分享的文本内容 |
 | expire_value | integer | 否 | 1 | 过期时间值 |
-| expire_style | string | 否 | "day" | 过期时间单位(day/hour/minute) |
+| expire_style | string | 否 | "day" | 过期时间单位(day/hour/minute/count/forever) |
+
+**cURL 示例：**
+
+```bash
+# 游客上传（openUpload=1 时）
+curl -X POST "http://localhost:12345/share/text/" \
+  -F "text=这是要分享的文本内容" \
+  -F "expire_value=1" \
+  -F "expire_style=day"
+
+# 需要认证时（openUpload=0 时）
+curl -X POST "http://localhost:12345/share/text/" \
+  -H "Authorization: Bearer xxx.xxx.xxx" \
+  -F "text=这是要分享的文本内容"
+```
 
 **响应示例：**
 
 ```json
 {
   "code": 200,
-  "msg": "success",
+  "message": "success",
   "detail": {
-    "code": "abc123",
-    "name": "text.txt"
+    "code": "abc123"
   }
 }
 ```
@@ -56,14 +93,39 @@ Authorization: Bearer <token>
 |-------|------|------|--------|------|
 | file | file | 是 | - | 要上传的文件 |
 | expire_value | integer | 否 | 1 | 过期时间值 |
-| expire_style | string | 否 | "day" | 过期时间单位(day/hour/minute) |
+| expire_style | string | 否 | "day" | 过期时间单位(day/hour/minute/count/forever) |
+
+**cURL 示例：**
+
+```bash
+# 上传文件（默认1天有效期）
+curl -X POST "http://localhost:12345/share/file/" \
+  -F "file=@/path/to/file.txt"
+
+# 上传文件（7天有效期）
+curl -X POST "http://localhost:12345/share/file/" \
+  -F "file=@/path/to/file.txt" \
+  -F "expire_value=7" \
+  -F "expire_style=day"
+
+# 上传文件（可下载10次）
+curl -X POST "http://localhost:12345/share/file/" \
+  -F "file=@/path/to/file.txt" \
+  -F "expire_value=10" \
+  -F "expire_style=count"
+
+# 需要认证时
+curl -X POST "http://localhost:12345/share/file/" \
+  -H "Authorization: Bearer xxx.xxx.xxx" \
+  -F "file=@/path/to/file.txt"
+```
 
 **响应示例：**
 
 ```json
 {
   "code": 200,
-  "msg": "success",
+  "message": "success",
   "detail": {
     "code": "abc123",
     "name": "example.txt"
@@ -75,7 +137,7 @@ Authorization: Bearer <token>
 
 **GET** `/share/select/`
 
-通过分享码获取文件信息。
+通过分享码获取文件信息（直接下载文件）。
 
 **请求参数：**
 
@@ -83,12 +145,19 @@ Authorization: Bearer <token>
 |-------|------|------|------|
 | code | string | 是 | 文件分享码 |
 
+**cURL 示例：**
+
+```bash
+# 通过取件码下载文件
+curl -L "http://localhost:12345/share/select/?code=abc123" -o downloaded_file
+```
+
 **响应示例：**
 
 ```json
 {
   "code": 200,
-  "msg": "success",
+  "message": "success",
   "detail": {
     "code": "abc123",
     "name": "example.txt",
@@ -115,7 +184,7 @@ Authorization: Bearer <token>
 ```json
 {
   "code": 200,
-  "msg": "success",
+  "message": "success",
   "detail": {
     "code": "abc123",
     "name": "example.txt",
@@ -163,15 +232,15 @@ Authorization: Bearer <token>
 ```json
 {
   "code": 200,
-  "msg": "success",
+  "message": "success",
   "detail": {
-    "totalFiles": 100,
-    "storageUsed": "1.5GB",
-    "sysUptime": "10天",
-    "yesterdayCount": 50,
-    "yesterdaySize": "500MB",
-    "todayCount": 30,
-    "todaySize": "300MB"
+    "total_files": 100,
+    "storage_used": "1610612736",
+    "sys_uptime": 1725489600.0,
+    "yesterday_count": 50,
+    "yesterday_size": "524288000",
+    "today_count": 30,
+    "today_size": "314572800",
   }
 }
 ```
@@ -189,13 +258,15 @@ Authorization: Bearer <token>
 | page | integer | 否 | 1 | 当前页码 |
 | size | integer | 否 | 10 | 每页数量 |
 | keyword | string | 否 | "" | 搜索关键词 |
+| sort_by | string | 否 | "created_at" | 排序字段(created_at/expired_at/name/size/used_count/code) |
+| sort_order | string | 否 | "desc" | 排序方向(asc/desc) |
 
 **响应示例：**
 
 ```json
 {
   "code": 200,
-  "msg": "success",
+  "message": "success",
   "detail": {
     "page": 1,
     "size": 10,
@@ -260,4 +331,4 @@ Authorization: Bearer <token>
 - 403: 禁止访问
 - 404: 资源不存在
 - 422: 请求参数验证错误
-- 500: 服务器内部错误 
+- 500: 服务器内部错误

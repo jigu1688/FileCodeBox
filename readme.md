@@ -1,343 +1,98 @@
-# FileCodeBox - 文件快递柜
-
 <div align="center">
 
-<img src="https://fastly.jsdelivr.net/gh/vastsa/FileCodeBox@V1.6/static/banners/img_1.png" alt="FileCodeBox Logo">
+<img src="./docs/public/logo_small.png" alt="FileCodeBox" width="96" />
 
-<p><em>匿名口令分享文本和文件，像拿快递一样取文件</em></p>
+# FileCodeBox
 
-[![GitHub stars](https://img.shields.io/github/stars/vastsa/FileCodeBox)](https://github.com/vastsa/FileCodeBox/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/vastsa/FileCodeBox)](https://github.com/vastsa/FileCodeBox/network)
-[![GitHub issues](https://img.shields.io/github/issues/vastsa/FileCodeBox)](https://github.com/vastsa/FileCodeBox/issues)
-[![GitHub license](https://img.shields.io/github/license/vastsa/FileCodeBox)](https://github.com/vastsa/FileCodeBox/blob/master/LICENSE)
-[![QQ Group](https://img.shields.io/badge/QQ%20Group-739673698-blue.svg)](https://qm.qq.com/q/PemPzhdEIM)
-[![Python Version](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.68+-green.svg)](https://fastapi.tiangolo.com)
-[![Vue Version](https://img.shields.io/badge/Vue.js-3.x-brightgreen.svg)](https://v3.vuejs.org)
+### 像取快递一样取文件
 
-[English](./readme_en.md) | [部署教程](https://github.com/vastsa/FileCodeBox/wiki/部署教程) | [常见问题](https://github.com/vastsa/FileCodeBox/wiki/常见问题)
+一个轻量、现代的自托管文件分享工具。无需注册，上传后获得口令，对方输入即可取件。
+
+[在线演示](https://share.lanol.cn)　·　[使用文档](https://fcb-docs.aiuo.net/)　·　[English](./readme_en.md)
+
+[![Release](https://img.shields.io/github/v/release/vastsa/FileCodeBox?style=flat-square&color=111111)](https://github.com/vastsa/FileCodeBox/releases/latest)
+[![Docker Pulls](https://img.shields.io/docker/pulls/lanol/filecodebox?style=flat-square&logo=docker&color=111111)](https://hub.docker.com/r/lanol/filecodebox)
+[![Stars](https://img.shields.io/github/stars/vastsa/FileCodeBox?style=flat-square&logo=github&color=111111)](https://github.com/vastsa/FileCodeBox/stargazers)
+[![License](https://img.shields.io/github/license/vastsa/FileCodeBox?style=flat-square&color=111111)](./LICENSE)
+
+<br />
+
+<img src="./.github/images/readme/banner_zh.webp" alt="FileCodeBox" width="100%" />
 
 </div>
 
-## 🚀 更新计划
+## 一条命令开始
 
-- [ ] 2025年皮肤
-- [ ] 文件收集功能
+```bash
+docker run -d --restart unless-stopped \
+  -p 12345:12345 \
+  -v ./data:/app/data \
+  -e APP_ENV=production \
+  -e LOG_LEVEL=warning \
+  --log-opt max-size=10m \
+  --log-opt max-file=3 \
+  --name filecodebox \
+  lanol/filecodebox:2.9.4 # x-release-please-version
+```
 
-## 📝 项目简介
+访问 `http://localhost:12345`，完成首次初始化。生产环境建议固定版本号；`latest` 指向最新正式版。
+## AI 客户端与 MCP
 
-FileCodeBox 是一个基于 FastAPI + Vue3 开发的轻量级文件分享工具。它允许用户通过简单的方式分享文本和文件，接收者只需要一个提取码就可以取得文件，就像从快递柜取出快递一样简单。
+FileCodeBox 支持 **MCP Streamable HTTP**，可从兼容的 AI 客户端创建文本和文件分享。服务端点为 `http://<你的服务器地址>:12345/mcp`（本机部署可用 `http://localhost:12345/mcp`），默认无需 Token。工具包括 `share_text` 和 `share_file`。若关闭游客上传或启用 MCP Token 校验，客户端需配置 `Authorization: Bearer <管理员 Token>`。
 
-## 🖼️ 功能预览
+详见 [MCP 接入指南](https://fcb-docs.aiuo.net/guide/mcp)。
 
-别问前端源码怎么是js了，麻烦仔细看下面的内容
-<div align="center">
-<h3>
-<a href="https://github.com/vastsa/FileCodeBoxFronted" target="_blank">
-<img src="https://img.shields.io/badge/Frontend-主题2024仓库-blue?style=for-the-badge&logo=github" alt="前端仓库2024">
-</a>
-<a href="https://github.com/vastsa/FileCodeBoxFronted2023" target="_blank">
-<img src="https://img.shields.io/badge/Frontend-主题2023仓库-blue?style=for-the-badge&logo=github" alt="前端仓库2023">
-</a>
-&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="https://share.lanol.cn" target="_blank">
-<img src="https://img.shields.io/badge/Demo-share.lanol.cn-green?style=for-the-badge&logo=internet-explorer" alt="演示站点">
-</a>
-</h3>
-</div>
-
-### 新版界面
-
-<div align="center">
-<table>
-<tr>
-<td><img src="./.github/images/img_7.png" alt="文件上传" title="文件上传界面"></td>
-<td><img src="./.github/images/img_8.png" alt="文本分享" title="文本分享界面"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_10.png" alt="文件管理" title="文件管理界面"></td>
-<td><img src="./.github/images/img_9.png" alt="系统设置" title="系统设置界面"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_11.png" alt="移动端" title="移动端界面"></td>
-<td><img src="./.github/images/img_12.png" alt="深色模式" title="深色模式界面"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_13.png" alt="国际化" title="国际化支持"></td>
-<td><img src="./.github/images/img_14.png" alt="响应式" title="响应式设计"></td>
-</tr>
-</table>
-</div>
-
-### 经典界面
-
-<div align="center">
-<table>
-<tr>
-<td><img src="./.github/images/img.png" alt="首页" title="首页界面"></td>
-<td><img src="./.github/images/img_1.png" alt="上传" title="上传界面"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_2.png" alt="管理" title="管理界面"></td>
-<td><img src="./.github/images/img_3.png" alt="设置" title="设置界面"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_4.png" alt="分享" title="分享界面"></td>
-<td><img src="./.github/images/img_5.png" alt="下载" title="下载界面"></td>
-</tr>
-</table>
-</div>
-
-## 🎯 应用场景
+## 简单，但足够强大
 
 <table>
 <tr>
-<td align="center">
-<h4>📁 临时文件分享</h4>
-快速分享单个文件，无需注册登录
-</td>
-<td align="center">
-<h4>📝 文本快速分享</h4>
-分享代码片段、文本内容等
-</td>
-<td align="center">
-<h4>🕶️ 匿名文件传输</h4>
-保护隐私的文件传输方式
-</td>
-</tr>
-<tr>
-<td align="center">
-<h4>💾 临时文件存储</h4>
-支持设置过期时间的文件存储
-</td>
-<td align="center">
-<h4>🔄 跨平台传输</h4>
-在不同设备间快速传输文件
-</td>
-<td align="center">
-<h4>🌐 小型分享服务</h4>
-搭建私有的文件分享服务
-</td>
+<td width="33%" valign="top"><b>即传即取</b><br /><sub>文件与文本统一分享，支持拖拽、粘贴、批量与分片上传。</sub></td>
+<td width="33%" valign="top"><b>按需失效</b><br /><sub>按时间、取件次数或永久保存，自动清理过期内容。</sub></td>
+<td width="33%" valign="top"><b>数据自主</b><br /><sub>本地、S3、OneDrive、WebDAV 与 OpenDAL，数据留在自己的基础设施。</sub></td>
 </tr>
 </table>
 
-## ✨ 核心特性
+## 从分享，到管理
 
 <table>
 <tr>
-<td align="center">
-<h4>🚀 轻量简洁</h4>
-基于 FastAPI + SQLite3 + Vue3 + ElementUI，部署简单，性能出色
-</td>
-<td align="center">
-<h4>📤 便捷上传</h4>
-支持复制粘贴、拖拽上传，操作简单直观
-</td>
-<td align="center">
-<h4>📦 多种类型</h4>
-支持文本和各类文件的分享
-</td>
-</tr>
-<tr>
-<td align="center">
-<h4>🔒 安全机制</h4>
-
-- IP 限制上传次数
-- 错误次数限制
-- 文件过期机制
-
-</td>
-<td align="center">
-<h4>🎫 提取码分享</h4>
-随机提取码，可自定义次数及有效期
-</td>
-<td align="center">
-<h4>🌍 多语言支持</h4>
-支持中文简体、繁体及英文
-</td>
-</tr>
-<tr>
-<td align="center">
-<h4>🎭 匿名分享</h4>
-无需注册登录，保护隐私
-</td>
-<td align="center">
-<h4>🛠 管理面板</h4>
-文件管理和系统配置
-</td>
-<td align="center">
-<h4>🐳 容器部署</h4>
-支持 Docker 一键部署
-</td>
-</tr>
-<tr>
-<td align="center">
-<h4>💾 存储扩展</h4>
-支持本地存储、S3 协议、OneDrive 等
-</td>
-<td align="center">
-<h4>📱 响应式设计</h4>
-支持移动端访问
-</td>
-<td align="center">
-<h4>💻 终端支持</h4>
-支持命令行下载
-</td>
+<td width="50%"><img src="./.github/images/readme/send.webp" alt="文件发送页面" /></td>
+<td width="50%"><img src="./.github/images/readme/dashboard.webp" alt="管理仪表盘" /></td>
 </tr>
 </table>
 
-## 🚀 快速开始
-
-### Docker 部署
-
-#### Docker CLI
-
-```bash
-docker run -d --restart=always -p 12345:12345 -v /opt/FileCodeBox/:/app/data --name filecodebox lanol/filecodebox:beta
-```
-
-#### Docker Compose
-
-```yml
-version: "3"
-services:
-  file-code-box:
-    image: lanol/filecodebox:latest
-    volumes:
-      - fcb-data:/app/data:rw
-    restart: unless-stopped
-    ports:
-      - "12345:12345"
-volumes:
-  fcb-data:
-    external: false
-```
-
-### 配置反向代理（Nginx示例）
-
-请注意，必须添加以下配置来确保正确处理客户端IP和代理请求：
-
-```nginx
-location / {
-    proxy_set_header X-Real-IP $remote_addr;      # 设置真实客户端IP
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_pass http://localhost:12345; 
-}
-```
-
-### 手动部署
-
-1. 克隆项目
-
-```bash
-git clone https://github.com/vastsa/FileCodeBox.git
-```
-
-2. 安装依赖
-
-```bash
-cd FileCodeBox
-pip install -r requirements.txt
-```
-
-3. 启动服务
-
-```bash
-python main.py
-```
-
-## 📖 使用说明
-
-### 分享文件
-
-1. 打开网页，点击"分享文件"
-2. 选择或拖拽文件
-3. 设置过期时间和次数
-4. 获取提取码
-
-### 获取文件
-
-1. 打开网页，输入提取码
-2. 点击获取
-3. 下载文件或查看文本
-
-### 管理面板
-
-1. 访问 `/#/admin`
-2. 输入管理员密码 `FileCodeBox2023`
-3. 管理文件和配置
-
-## 🛠 开发指南
-
-### 项目结构
-
-```
-FileCodeBox/
-├── apps/           # 应用代码
-│   ├── admin/     # 管理后台
-│   └── base/      # 基础功能
-├── core/          # 核心功能
-├── data/          # 数据目录
-└── fcb-fronted/   # 前端代码
-```
-
-### 开发环境
-
-- Python 3.8+
-- Node.js 14+
-- Vue 3
-- FastAPI
-
-### 本地开发
-
-1. 后端开发
-
-```bash
-python main.py
-```
-
-2. 前端开发
-
-```bash
-cd fcb-fronted
-npm install
-npm run dev
-```
-
-## 🤝 贡献指南
-
-1. Fork 本项目
-2. 创建新分支 `git checkout -b feature/xxx`
-3. 提交更改 `git commit -m 'Add xxx'`
-4. 推送到分支 `git push origin feature/xxx`
-5. 提交 Pull Request
-
-## ❓ 常见问题
-
-### Q: 如何修改上传大小限制？
-
-A: 在管理面板中修改配置项 `uploadSize`
-
-### Q: 如何配置存储引擎？
-
-A: 在管理面板中选择存储引擎并配置相应参数
-
-### Q: 如何备份数据？
-
-A: 备份 `data` 目录即可
-
-更多问题请访问 [Wiki](https://github.com/vastsa/FileCodeBox/wiki/常见问题)
-
-## 📊 项目统计
+<table>
+<tr>
+<td width="33%"><img src="./.github/images/readme/login.webp" alt="管理登录" /></td>
+<td width="33%"><img src="./.github/images/readme/files.webp" alt="文件管理" /></td>
+<td width="33%"><img src="./.github/images/readme/settings.webp" alt="系统设置" /></td>
+</tr>
+</table>
 
 <div align="center">
-<a href="https://hellogithub.com/repository/75ad7ffedd404a6485b4d621ec5b47e6" target="_blank"><img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=75ad7ffedd404a6485b4d621ec5b47e6&claim_uid=beSz6INEkCM4mDH" alt="Featured｜HelloGitHub" style="width: 200px; height: 45px;" width="200" height="45" /></a>
 
-![Repobeats](https://repobeats.axiom.co/api/embed/7a6c92f1d96ee57e6fb67f0df371528397b0c9ac.svg)
+`FastAPI`　`Vue 3`　`SQLite`　`Docker`　`S3`　`WebDAV`　`Dark Mode`
 
-[![Star History](https://api.star-history.com/svg?repos=vastsa/FileCodeBox&type=Date)](https://star-history.com/#vastsa/FileCodeBox&Date)
 </div>
 
-## 📜 免责声明
+## 继续了解
 
-本项目开源仅供学习使用，不得用于任何违法用途，否则后果自负，与作者无关。使用时请保留项目地址和版权信息。
+- [快速开始](https://fcb-docs.aiuo.net/guide/getting-started) · 部署、初始化与升级
+- [存储配置](https://fcb-docs.aiuo.net/guide/storage) · 本地与对象存储
+- [安全设置](https://fcb-docs.aiuo.net/guide/security) · 限流、会话与访问保护
+- [API 文档](https://fcb-docs.aiuo.net/api/) · 上传、取件与管理接口
+- [前端源码](https://github.com/vastsa/FileCodeBoxFronted) · 当前 2024 主题
+
+## 参与项目
+
+欢迎 [提交 Issue](https://github.com/vastsa/FileCodeBox/issues/new/choose) 或 Pull Request。项目基于 [LGPL-3.0](./LICENSE) 发布。
+
+## 免责声明
+
+本项目仅供合法的文件与文本分享场景使用。请勿上传、存储或传播违法、侵权或未经授权的内容；使用者应自行承担部署、数据合规与内容管理责任。
+
+<div align="center">
+
+**如果 FileCodeBox 对你有帮助，欢迎点亮一个 Star。**
+
+</div>

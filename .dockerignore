@@ -1,41 +1,70 @@
 # Git
 .git
 .gitignore
-.github
+.gitattributes
 
-# Editor & IDEs
+# IDE & Editors
 .idea
 .vscode
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
+*.swp
+*.swo
 *.sw?
 .gemini/
 antigravity-ide/
 scratch/
 
-# Python caching & Virtual Environments
+# Documentation
+*.md
+docs/
+LICENSE
+
+# Development
+.venv
+env/
+venv/
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .Python
-env/
-venv/
 pip-log.txt
 pip-delete-this-directory.txt
 .toast
 .pytest_cache/
 .mypy_cache/
+.coverage
+htmlcov/
 
-# Local databases & logs & runtime state
+# macOS
+.DS_Store
+._*
+
+# Frontend source / upstream built themes (built from GitHub during Docker build)
+fcb-fronted/
+themes/2023/
+themes/2024/
+
+# Test files
+test_*.py
+tests/
+
+# Data & runtime logs (should be mounted as volume)
 data/
 error_traceback.log
 *.db
 *.log
 
-# Unused frontend source & documentation
-docs/
-fcb-fronted/
-*.md
+# GitHub
+.github/
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Claude
+.claude/

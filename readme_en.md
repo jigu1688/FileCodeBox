@@ -1,340 +1,98 @@
+<div align="center">
+
+<img src="./docs/public/logo_small.png" alt="FileCodeBox" width="96" />
+
 # FileCodeBox
 
-<div align="center">
+### Share files like picking up a package
 
-<img src="https://fastly.jsdelivr.net/gh/vastsa/FileCodeBox@V1.6/static/banners/img_1.png" alt="FileCodeBox Logo">
+A lightweight, modern, self-hosted file sharing service. No account required—upload, share the passcode, and retrieve.
 
-<p><em>Share text and files anonymously with a passcode, like picking up a package</em></p>
+[Live Demo](https://share.lanol.cn)　·　[Documentation](https://fcb-docs.aiuo.net/en/)　·　[简体中文](./readme.md)
 
-[![GitHub stars](https://img.shields.io/github/stars/vastsa/FileCodeBox)](https://github.com/vastsa/FileCodeBox/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/vastsa/FileCodeBox)](https://github.com/vastsa/FileCodeBox/network)
-[![GitHub issues](https://img.shields.io/github/issues/vastsa/FileCodeBox)](https://github.com/vastsa/FileCodeBox/issues)
-[![GitHub license](https://img.shields.io/github/license/vastsa/FileCodeBox)](https://github.com/vastsa/FileCodeBox/blob/master/LICENSE)
-[![QQ Group](https://img.shields.io/badge/QQ%20Group-739673698-blue.svg)](https://qm.qq.com/q/PemPzhdEIM)
-[![Python Version](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.68+-green.svg)](https://fastapi.tiangolo.com)
-[![Vue Version](https://img.shields.io/badge/Vue.js-3.x-brightgreen.svg)](https://v3.vuejs.org)
+[![Release](https://img.shields.io/github/v/release/vastsa/FileCodeBox?style=flat-square&color=111111)](https://github.com/vastsa/FileCodeBox/releases/latest)
+[![Docker Pulls](https://img.shields.io/docker/pulls/lanol/filecodebox?style=flat-square&logo=docker&color=111111)](https://hub.docker.com/r/lanol/filecodebox)
+[![Stars](https://img.shields.io/github/stars/vastsa/FileCodeBox?style=flat-square&logo=github&color=111111)](https://github.com/vastsa/FileCodeBox/stargazers)
+[![License](https://img.shields.io/github/license/vastsa/FileCodeBox?style=flat-square&color=111111)](./LICENSE)
 
-[简体中文](./readme.md) | [Deployment Guide](https://github.com/vastsa/FileCodeBox/wiki/Deployment-Guide) | [FAQ](https://github.com/vastsa/FileCodeBox/wiki/FAQ)
+<br />
+
+<img src="./.github/images/readme/banner_en.webp" alt="FileCodeBox" width="100%" />
 
 </div>
 
-## 📝 Introduction
+## Start with one command
 
-FileCodeBox is a lightweight file sharing tool developed with FastAPI + Vue3. It allows users to share text and files
-easily, where recipients only need a passcode to retrieve the files, just like picking up a package from a delivery
-locker.
+```bash
+docker run -d --restart unless-stopped \
+  -p 12345:12345 \
+  -v ./data:/app/data \
+  -e APP_ENV=production \
+  -e LOG_LEVEL=warning \
+  --log-opt max-size=10m \
+  --log-opt max-file=3 \
+  --name filecodebox \
+  lanol/filecodebox:2.9.4 # x-release-please-version
+```
 
-## 🖼️ Preview
+Open `http://localhost:12345` and complete first-run setup. Pin a version in production; `latest` tracks the newest stable release.
+## MCP for AI clients
 
-<div align="center">
-<h3>
-<a href="https://github.com/vastsa/FileCodeBoxFronted" target="_blank">
-<img src="https://img.shields.io/badge/Frontend-FileCodeBoxFronted2024-blue?style=for-the-badge&logo=github" alt="前端仓库2024">
-</a>
-<a href="https://github.com/vastsa/FileCodeBoxFronted2023" target="_blank">
-<img src="https://img.shields.io/badge/Frontend-FileCodeBoxFronted2023-blue?style=for-the-badge&logo=github" alt="前端仓库2023">
-</a>
-&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="https://share.lanol.cn" target="_blank">
-<img src="https://img.shields.io/badge/Demo-share.lanol.cn-green?style=for-the-badge&logo=internet-explorer" alt="演示站点">
-</a>
-</h3>
-</div>
+FileCodeBox supports **MCP over Streamable HTTP**, allowing compatible AI clients to create text and file shares. Use `http://<your-server>:12345/mcp` (or `http://localhost:12345/mcp` for a local instance). No token is required by default. The available tools are `share_text` and `share_file`. If guest uploads are disabled or MCP token validation is enabled, configure `Authorization: Bearer <admin token>` in the client.
 
-### New Interface
+See the [MCP integration guide](https://fcb-docs.aiuo.net/en/guide/mcp).
 
-<div align="center">
-<table>
-<tr>
-<td><img src="./.github/images/img_7.png" alt="File Upload" title="File Upload Interface"></td>
-<td><img src="./.github/images/img_8.png" alt="Text Share" title="Text Share Interface"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_10.png" alt="File Management" title="File Management Interface"></td>
-<td><img src="./.github/images/img_9.png" alt="System Settings" title="System Settings Interface"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_11.png" alt="Mobile View" title="Mobile Interface"></td>
-<td><img src="./.github/images/img_12.png" alt="Dark Mode" title="Dark Mode Interface"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_13.png" alt="Internationalization" title="Language Support"></td>
-<td><img src="./.github/images/img_14.png" alt="Responsive" title="Responsive Design"></td>
-</tr>
-</table>
-</div>
-
-### Classic Interface
-
-<div align="center">
-<table>
-<tr>
-<td><img src="./.github/images/img.png" alt="Home" title="Home Page"></td>
-<td><img src="./.github/images/img_1.png" alt="Upload" title="Upload Interface"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_2.png" alt="Management" title="Management Interface"></td>
-<td><img src="./.github/images/img_3.png" alt="Settings" title="Settings Interface"></td>
-</tr>
-<tr>
-<td><img src="./.github/images/img_4.png" alt="Share" title="Share Interface"></td>
-<td><img src="./.github/images/img_5.png" alt="Download" title="Download Interface"></td>
-</tr>
-</table>
-</div>
-
-## 🎯 Use Cases
+## Simple, yet capable
 
 <table>
 <tr>
-<td align="center">
-<h4>📁 Temporary File Sharing</h4>
-Quick file sharing without registration
-</td>
-<td align="center">
-<h4>📝 Quick Text Sharing</h4>
-Share code snippets and text content
-</td>
-<td align="center">
-<h4>🕶️ Anonymous Transfer</h4>
-Privacy-protected file transfer
-</td>
-</tr>
-<tr>
-<td align="center">
-<h4>💾 Temporary Storage</h4>
-File storage with expiration time
-</td>
-<td align="center">
-<h4>🔄 Cross-platform Transfer</h4>
-Quick file transfer between devices
-</td>
-<td align="center">
-<h4>🌐 Private Share Service</h4>
-Build your own file sharing service
-</td>
+<td width="33%" valign="top"><b>Share instantly</b><br /><sub>Files and text in one flow, with drag, paste, batch, and chunked uploads.</sub></td>
+<td width="33%" valign="top"><b>Expire on your terms</b><br /><sub>Expire by time or retrieval count, keep forever, and clean up automatically.</sub></td>
+<td width="33%" valign="top"><b>Own your data</b><br /><sub>Local, S3, OneDrive, WebDAV, and OpenDAL storage on infrastructure you control.</sub></td>
 </tr>
 </table>
 
-## ✨ Core Features
+## From sharing to administration
 
 <table>
 <tr>
-<td align="center">
-<h4>🚀 Lightweight</h4>
-Based on FastAPI + SQLite3 + Vue3 + ElementUI
-</td>
-<td align="center">
-<h4>📤 Easy Upload</h4>
-Support copy-paste and drag-drop
-</td>
-<td align="center">
-<h4>📦 Multiple Types</h4>
-Support text and various file types
-</td>
-</tr>
-<tr>
-<td align="center">
-<h4>🔒 Security</h4>
-
-- IP upload limits
-- Error attempt limits
-- File expiration
-
-</td>
-<td align="center">
-<h4>🎫 Passcode Sharing</h4>
-Random codes with customizable limits
-</td>
-<td align="center">
-<h4>🌍 Multi-language</h4>
-Support for Simplified Chinese, Traditional Chinese, and English
-</td>
-</tr>
-<tr>
-<td align="center">
-<h4>🎭 Anonymous</h4>
-No registration required
-</td>
-<td align="center">
-<h4>🛠 Admin Panel</h4>
-File and system management
-</td>
-<td align="center">
-<h4>🐳 Docker</h4>
-One-click deployment
-</td>
-</tr>
-<tr>
-<td align="center">
-<h4>💾 Storage Options</h4>
-Local, S3, OneDrive support
-</td>
-<td align="center">
-<h4>📱 Responsive</h4>
-Mobile-friendly design
-</td>
-<td align="center">
-<h4>💻 CLI Support</h4>
-Command-line download
-</td>
+<td width="50%"><img src="./.github/images/readme/send.webp" alt="File sharing screen" /></td>
+<td width="50%"><img src="./.github/images/readme/dashboard.webp" alt="Admin dashboard" /></td>
 </tr>
 </table>
 
-## 🚀 Quick Start
-
-### Docker Deployment
-
-#### Docker CLI
-
-```bash
-docker run -d --restart=always -p 12345:12345 -v /opt/FileCodeBox/:/app/data --name filecodebox lanol/filecodebox:beta
-```
-
-#### Docker Compose
-
-```ymlfix
-version: "3"
-services:s
-  file-code-box:
-    image: lanol/filecodebox:latest
-    volumes:
-      - fcb-data:/app/data:rw
-    restart: unless-stopped
-    ports:
-      - "12345:12345"
-volumes:
-  fcb-data:
-    external: false
-```
-
-### Configure reverse proxy (Nginx example)
-
-Please note that the following configurations must be added to ensure proper handling of client IP and proxy requests:
-
-```nginx
-location / {
-proxy_set_header X-Real-IP $remote_addr; #Set real client IP
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-proxy_pass  http://localhost:12345 ; 
-}
-```
-
-### Manual Deployment
-
-1. Clone the repository
-
-```bash
-git clone https://github.com/vastsa/FileCodeBox.git
-```
-
-2. Install dependencies
-
-```bash
-cd FileCodeBox
-pip install -r requirements.txt
-```
-
-3. Start the service
-
-```bash
-python main.py
-```
-
-## 📖 Usage Guide
-
-### Share Files
-
-1. Open the website, click "Share File"
-2. Select or drag files
-3. Set expiration time and count
-4. Get the passcode
-
-### Retrieve Files
-
-1. Open the website, enter passcode
-2. Click retrieve
-3. Download file or view text
-
-### Admin Panel
-
-1. Visit `/admin`
-2. Enter admin password
-3. Manage files and settings
-
-## 🛠 Development Guide
-
-### Project Structure
-
-```
-FileCodeBox/
-├── apps/           # Application code
-│   ├── admin/     # Admin backend
-│   └── base/      # Base functions
-├── core/          # Core functions
-├── data/          # Data directory
-└── fcb-fronted/   # Frontend code
-```
-
-### Development Environment
-
-- Python 3.8+
-- Node.js 14+
-- Vue 3
-- FastAPI
-
-### Local Development
-
-1. Backend development
-
-```bash
-python main.py
-```
-
-2. Frontend development
-
-```bash
-cd fcb-fronted
-npm install
-npm run dev
-```
-
-## 🤝 Contributing
-
-1. Fork the project
-2. Create your feature branch `git checkout -b feature/xxx`
-3. Commit your changes `git commit -m 'Add xxx'`
-4. Push to the branch `git push origin feature/xxx`
-5. Open a Pull Request
-
-## ❓ FAQ
-
-### Q: How to modify upload size limit?
-
-A: Change `uploadSize` in admin panel
-
-### Q: How to configure storage engine?
-
-A: Select storage engine and configure parameters in admin panel
-
-### Q: How to backup data?
-
-A: Backup the `data` directory
-
-For more questions, visit [Wiki](https://github.com/vastsa/FileCodeBox/wiki/常见问题)
-
-## �� Project Statistics and Analytics
+<table>
+<tr>
+<td width="33%"><img src="./.github/images/readme/login.webp" alt="Admin login" /></td>
+<td width="33%"><img src="./.github/images/readme/files.webp" alt="File management" /></td>
+<td width="33%"><img src="./.github/images/readme/settings.webp" alt="System settings" /></td>
+</tr>
+</table>
 
 <div align="center">
-<a href="https://hellogithub.com/repository/75ad7ffedd404a6485b4d621ec5b47e6" target="_blank"><img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=75ad7ffedd404a6485b4d621ec5b47e6&claim_uid=beSz6INEkCM4mDH" alt="Featured｜HelloGitHub" style="width: 200px; height: 45px;" width="200" height="45" /></a>
 
-![Repobeats](https://repobeats.axiom.co/api/embed/7a6c92f1d96ee57e6fb67f0df371528397b0c9ac.svg)
+`FastAPI`　`Vue 3`　`SQLite`　`Docker`　`S3`　`WebDAV`　`Dark Mode`
 
-[![Star History](https://api.star-history.com/svg?repos=vastsa/FileCodeBox&type=Date)](https://star-history.com/#vastsa/FileCodeBox&Date)
 </div>
 
-## 📜 Disclaimer
+## Learn more
 
-This project is open-source for learning purposes only. It should not be used for any illegal purposes. The author is
-not responsible for any consequences. Please retain the project address and copyright information when using it.
+- [Getting started](https://fcb-docs.aiuo.net/en/guide/getting-started) · deployment, setup, and upgrades
+- [Storage](https://fcb-docs.aiuo.net/en/guide/storage) · local and object storage
+- [Security](https://fcb-docs.aiuo.net/en/guide/security) · rate limits, sessions, and access protection
+- [API reference](https://fcb-docs.aiuo.net/en/api/) · upload, retrieval, and administration
+- [Frontend source](https://github.com/vastsa/FileCodeBoxFronted) · the active 2024 theme
+
+## Contributing
+
+[Issues](https://github.com/vastsa/FileCodeBox/issues/new/choose) and pull requests are welcome. FileCodeBox is released under [LGPL-3.0](./LICENSE).
+
+## Disclaimer
+
+Use FileCodeBox only for lawful file and text sharing. Do not upload, store, or distribute illegal, infringing, or unauthorized content. Operators are responsible for deployment security, data compliance, and content moderation.
+
+<div align="center">
+
+**If FileCodeBox helps you, consider leaving a Star.**
+
+</div>

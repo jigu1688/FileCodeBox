@@ -4,16 +4,21 @@ FileCodeBox provides a fully-featured admin panel that allows administrators to 
 
 ## Accessing the Admin Panel
 
+<p align="center">
+  <img src="/screenshots/login.webp" alt="Admin login" width="640" />
+</p>
+
 ### Login Method
 
-The admin panel is located at the `/admin` path. Access method:
+The admin panel is located at `/#/admin` (a frontend hash route). Access method:
 
-1. Visit `http://your-domain.com/admin` in your browser
-2. Enter the admin password (the value of the `admin_token` configuration)
-3. Click the login button
+1. On first run, set the admin password on the setup page
+2. Visit `http://your-domain.com/#/admin` in your browser
+3. Enter the admin password (the value of the `admin_token` configuration)
+4. Click the login button
 
 ::: tip Tip
-The default admin password is `FileCodeBox2023`. Be sure to change this password in production environments. See [Security Settings](/en/guide/security) for details.
+The setup page is shown automatically while the system is uninitialized. Complete setup before exposing a production service to the public internet.
 :::
 
 ### Show Admin Entry
@@ -22,10 +27,10 @@ By default, the admin panel entry is not shown on the homepage. You can control 
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `showAdminAddr` | int | `0` | Show admin entry on homepage (1=show, 0=hide) |
+| `show_admin_addr` | int | `0` | Show admin entry on homepage (1=show, 0=hide) |
 
 ::: warning Security Recommendation
-For public services, it's recommended to keep `showAdminAddr` at `0` and access the admin panel directly via the `/admin` path to reduce the risk of malicious scanning.
+For public services, keep `show_admin_addr` at `0` and access the admin panel via `/#/admin`. Hiding the link is not access control; a strong password is still required.
 :::
 
 ### Authentication Mechanism
@@ -37,6 +42,10 @@ The admin panel uses JWT (JSON Web Token) for authentication:
 3. Token is used to verify admin identity, ensuring only authorized users can access admin functions
 
 ## Dashboard
+
+<p align="center">
+  <img src="/screenshots/dashboard.webp" alt="Dashboard" width="860" />
+</p>
 
 After logging in, you first see the dashboard page, which displays the overall system status.
 
@@ -65,6 +74,10 @@ Storage usage is displayed in bytes. For example, `10485760` represents approxim
 :::
 
 ## File Management
+
+<p align="center">
+  <img src="/screenshots/files.webp" alt="File management" width="860" />
+</p>
 
 ### File List
 
@@ -153,51 +166,56 @@ When modifying extraction codes, the system checks if the new code is already in
 
 ## Local File Management
 
-In addition to managing shared files, the admin panel also provides local file management functionality for managing files in the `data/local` directory.
+In addition to managing shared files, the admin panel has a Local Share page for browsing `data/local` (including subfolders) and minting extract codes.
+
+Mount a NAS share at `/app/data/local` to generate extract codes for files already on disk, without downloading and re-uploading them.
+
+```yaml
+volumes:
+  - fcb-data:/app/data:rw
+  # Read-only NAS share for admin browsing and extract-code generation
+  - /volume1/share:/app/data/local:ro
+```
 
 ### View Local Files
 
-The local file list displays all files in the `data/local` directory:
+The Local Share page supports nested folders. List API:
 
-| Information | Description |
-|-------------|-------------|
-| Filename | Complete filename |
-| Creation Time | File creation time |
-| File Size | File size (bytes) |
+```
+GET /admin/local/lists?path=movies
+```
+
+`path` is relative to `data/local`; leave it empty for the root. Response:
+
+| Field | Description |
+|------|------|
+| `path` | Current directory |
+| `parent` | Parent directory |
+| `truncated` | Whether the listing was truncated |
+| `items[].type` | `dir` or `file` |
+| `items[].path` | Path relative to `data/local`, used as `filename` when sharing |
 
 ### Share Local Files
 
-You can quickly share local files:
-
-1. Select the file to share in the local file list
+1. Open the target subfolder and pick a file
 2. Set expiration method and value
-3. Click the share button
-4. System generates extraction code
+3. Create an extract code
+
+Sharing is a **zero-copy reference**: the file is not copied into `data/share` and does not count against storage quota. Expiring or deleting the share record **does not delete the original NAS file**.
 
 **Share parameters:**
 
 | Parameter | Description |
 |-----------|-------------|
-| `filename` | Filename to share |
+| `filename` | Path relative to `data/local`, e.g. `movies/a.mp4` |
 | `expire_style` | Expiration method (day/hour/minute/forever/count) |
 | `expire_value` | Expiration value (days/hours/minutes/download count) |
 
-### Delete Local Files
-
-You can delete files in the `data/local` directory:
-
-1. Find the file to delete in the local file list
-2. Click the delete button
-3. Confirm deletion
-
-::: tip Use Cases
-Local file management is useful for:
-- Sharing files after batch uploading to the server
-- Managing files uploaded to the server through other means
-- Cleaning up unnecessary local files
-:::
-
 ## System Settings
+
+<p align="center">
+  <img src="/screenshots/settings.webp" alt="System settings" width="860" />
+</p>
 
 ### View Configuration
 
@@ -223,15 +241,15 @@ Administrators can modify most configurations through the admin panel:
 | Category | Example Settings |
 |----------|------------------|
 | Basic Settings | `name`, `description`, `keywords`, `notify_title`, `notify_content` |
-| Upload Settings | `uploadSize`, `uploadMinute`, `uploadCount`, `openUpload`, `enableChunk` |
-| Expiration Settings | `expireStyle`, `max_save_seconds` |
-| Theme Settings | `themesSelect`, `opacity`, `background` |
-| Security Settings | `admin_token`, `showAdminAddr`, `errorMinute`, `errorCount` |
+| Upload Settings | `upload_size`, `upload_minute`, `upload_count`, `open_upload`, `enable_chunk` |
+| Expiration Settings | `expire_style`, `max_save_seconds` |
+| Theme Settings | `themes_select`, `opacity`, `background` |
+| Security Settings | `admin_token`, `show_admin_addr`, `error_minute`, `error_count` |
 | Storage Settings | `file_storage`, `storage_path` and storage backend-specific configurations |
 
 ::: warning Note
 - `admin_token` (admin password) cannot be set to empty
-- `themesChoices` (theme list) cannot be modified through the admin panel
+- `themes_choices` (theme list) cannot be modified through the admin panel
 - After modifying storage settings, existing files will not be automatically migrated
 :::
 
@@ -321,7 +339,7 @@ Content-Type: application/json
 
 **Get Local File List**
 ```
-GET /admin/local/lists
+GET /admin/local/lists?path=movies
 Authorization: Bearer <token>
 ```
 
@@ -332,7 +350,7 @@ Authorization: Bearer <token>
 Content-Type: application/json
 
 {
-    "filename": "example.txt"
+    "filename": "movies/example.txt"
 }
 ```
 
@@ -343,7 +361,7 @@ Authorization: Bearer <token>
 Content-Type: application/json
 
 {
-    "filename": "example.txt",
+    "filename": "movies/example.txt",
     "expire_style": "day",
     "expire_value": 7
 }
@@ -365,7 +383,7 @@ Content-Type: application/json
 
 {
     "admin_token": "new-password",
-    "uploadSize": 52428800
+    "upload_size": 52428800
 }
 ```
 

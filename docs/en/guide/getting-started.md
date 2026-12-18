@@ -15,11 +15,34 @@ FileCodeBox is a simple and efficient file sharing tool that supports temporary 
 
 ## Deployment Methods
 
-### Docker Deployment
+### Docker Deployment (Recommended)
 
 ```bash
-docker run -d --restart=always -p 12345:12345 -v /opt/FileCodeBox/:/app/data --name filecodebox lanol/filecodebox:beta
+docker run -d --restart unless-stopped \
+  -p 12345:12345 \
+  -v fcb-data:/app/data \
+  -e APP_ENV=production \
+  -e LOG_LEVEL=warning \
+  --log-opt max-size=10m \
+  --log-opt max-file=3 \
+  --name filecodebox \
+  lanol/filecodebox:latest
 ```
+
+The named volume persists configuration and uploaded files across container upgrades.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `HOST` | `0.0.0.0` | Service listening address |
+| `PORT` | `12345` | Service port |
+| `WORKERS` | `1` | Worker count; keep one worker for SQLite deployments |
+| `APP_ENV` | `production` (Docker) | Runtime environment; production disables HTTP access logs by default |
+| `LOG_LEVEL` | `warning` (Docker) | `debug`, `info`, `warning`, or `error` |
+| `ACCESS_LOG` | `false` (production) | Enable HTTP access logs; set to `true` when debugging requests |
+| `TIMEOUT_KEEP_ALIVE` | `5` | HTTP Keep-Alive idle timeout in seconds; raise it behind a reverse proxy to reduce reconnects |
+| `MALLOC_TRIM_THRESHOLD_` | `65536` | glibc heap trim threshold in bytes; lowers resident memory after large transfers (glibc images only) |
+
+Production deployments output only warning, error, and other key events by default. Docker retains at most three 10 MB log files.
 
 ### Manual Deployment
 
@@ -55,13 +78,14 @@ python main.py
    - Download file
 
 4. Admin Panel
+   - Open `http://localhost:12345` on first run and complete setup
    - Visit `http://localhost:12345/#/admin`
-   - Enter admin password: `FileCodeBox2023`
+   - Enter the admin password set during setup
    - Enter admin panel
-   - View system information, file list, user management, etc.
+   - View system information, files, activity records, and configuration
 
 ## Next Steps
 
 - [Storage Configuration](/en/guide/storage) - Learn how to configure different storage methods
 - [Security Settings](/en/guide/security) - Learn how to enhance system security
-- [API Documentation](/en/api/) - Learn how to integrate through API 
+- [API Documentation](/en/api/) - Learn how to integrate through API

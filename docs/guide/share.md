@@ -4,6 +4,10 @@ FileCodeBox 提供了简单易用的文件和文本分享功能。用户可以�
 
 ## 分享方式
 
+<p align="center">
+  <img src="/screenshots/send.webp" alt="文件发送页面" width="720" />
+</p>
+
 FileCodeBox 支持两种分享方式：
 
 1. **文本分享** - 直接分享文本内容，适合代码片段、配置文件等
@@ -62,10 +66,10 @@ FileCodeBox 支持两种分享方式：
 
 ### 文件大小限制
 
-默认单文件最大上传大小为 **10MB**。管理员可以通过 `uploadSize` 配置项修改此限制。
+默认单文件最大上传大小为 **10MB**。管理员可以通过 `upload_size` 配置项修改此限制。
 
 ::: tip 提示
-如果需要上传大文件，请联系管理员启用分片上传功能，或调整 `uploadSize` 配置。
+如果需要上传大文件，请联系管理员启用分片上传功能，或调整 `upload_size` 配置。
 :::
 
 ### 支持的上传方式
@@ -111,7 +115,7 @@ FileCodeBox 支持多种灵活的过期方式：
 | 按次数过期 | `count` | 文件在被下载指定次数后过期 |
 
 ::: info 说明
-- 管理员可以通过 `expireStyle` 配置项控制用户可选的过期方式
+- 管理员可以通过 `expire_style` 配置项控制用户可选的过期方式
 - 管理员可以通过 `max_save_seconds` 配置项限制文件的最长保存时间
 :::
 
@@ -135,6 +139,10 @@ expire_value=5, expire_style=count
 ```
 
 ## 提取文件
+
+<p align="center">
+  <img src="/screenshots/retrieve.webp" alt="提取文件页面" width="720" />
+</p>
 
 ### 使用方法
 
@@ -199,7 +207,7 @@ expire_value=5, expire_style=count
 
 ## 分片上传（大文件）
 
-对于大文件上传，FileCodeBox 支持分片上传功能。此功能需要管理员启用（`enableChunk=1`）。
+对于大文件上传，FileCodeBox 支持分片上传功能。此功能需要管理员启用（`enable_chunk=1`）。
 
 ### 分片上传流程
 

@@ -1,5 +1,4 @@
 import datetime
-import hashlib
 import os
 import uuid
 from urllib.parse import unquote
@@ -10,61 +9,68 @@ from typing import Optional, Tuple
 from apps.base.dependencies import IPRateLimit
 from apps.base.models import FileCodes
 from core.settings import settings
-from core.utils import get_random_num, get_random_string, max_save_times_desc, sanitize_filename
+from core.utils import (
+    get_random_num,
+    get_random_string,
+    max_save_times_desc,
+    sanitize_filename,
+    get_now,
+)
 
 
-async def get_file_path_name(file: UploadFile) -> Tuple[str, str, str, str, str]:
-    """获取文件路径和文件名"""
-    today = datetime.datetime.now()
-    storage_path = settings.storage_path.strip("/")  # 移除开头和结尾的斜杠
-    file_uuid = uuid.uuid4().hex
-    # 一些客户端对非ASCII字符会进行编码，需要解码
-    filename = await sanitize_filename(unquote(file.filename))
-    # 使用 UUID 作为子目录名
+def validate_expire_style(expire_style: str) -> str:
+    """校验过期方式是否在管理员配置的白名单内。"""
+    if expire_style not in settings.expire_style:
+        raise HTTPException(status_code=400, detail="过期时间类型错误")
+    return expire_style
+
+
+async def build_file_path(
+    file_name: str, file_uuid: str
+) -> Tuple[str, str, str, str, str]:
+    """Single source of storage path generation (date dir + UUID), shared by
+    regular, chunked, and presigned uploads.
+
+    Always use get_now() (UTC+8); do not switch to server-local time.
+    """
+    today = await get_now()
+    storage_path = settings.storage_path.strip("/")
+    filename = await sanitize_filename(unquote(file_name or ""))
     base_path = f"share/data/{today.strftime('%Y/%m/%d')}/{file_uuid}"
-    # 如果设置了存储路径，将其添加到基础路径中
     path = f"{storage_path}/{base_path}" if storage_path else base_path
     prefix, suffix = os.path.splitext(filename)
-    # 保持原始文件名
-    save_path = f"{path}/{filename}"
+    save_path = f"{path}/{prefix}{suffix}"
     return path, suffix, prefix, filename, save_path
 
 
-async def get_chunk_file_path_name(file_name: str, upload_id: str) -> Tuple[str, str, str, str, str]:
-    """获取切片文件的路径和文件名"""
-    today = datetime.datetime.now()
-    storage_path = settings.storage_path.strip("/")  # 移除开头和结尾的斜杠
-    base_path = f"share/data/{today.strftime('%Y/%m/%d')}/{upload_id}"
-    path = f"{storage_path}/{base_path}" if storage_path else base_path
-    prefix, suffix = os.path.splitext(file_name)
-    save_path = f"{path}/{prefix}{suffix}"
-    return path, suffix, prefix, file_name, save_path
+async def get_file_path_name(file: UploadFile) -> Tuple[str, str, str, str, str]:
+    return await build_file_path(file.filename or "", uuid.uuid4().hex)
 
 
-async def get_expire_info(expire_value: int, expire_style: str) -> Tuple[Optional[datetime.datetime], int, int, str]:
-    """获取过期信息"""
+async def get_chunk_file_path_name(
+    file_name: str, upload_id: str
+) -> Tuple[str, str, str, str, str]:
+    return await build_file_path(file_name, upload_id)
+
+
+async def get_expire_info(
+    expire_value: int, expire_style: str
+) -> Tuple[Optional[datetime.datetime], int, int, str]:
     expired_count, used_count = -1, 0
-    now = datetime.datetime.now()
+    now = await get_now()
     code = None
 
-    max_timedelta = (
-        datetime.timedelta(seconds=settings.max_save_seconds)
-        if settings.max_save_seconds > 0
-        else datetime.timedelta(days=7)
-    )
-    detail = (
-        await max_save_times_desc(settings.max_save_seconds)
-        if settings.max_save_seconds > 0
-        else "7天"
-    )
-    detail = f"限制最长时间为 {detail[0]}，可换用其他方式"
+    max_save_seconds = settings.max_save_seconds
+    if max_save_seconds <= 0:
+        max_save_seconds = 7 * 24 * 60 * 60
+    max_timedelta = datetime.timedelta(seconds=max_save_seconds)
 
     expire_styles = {
         "day": lambda: now + datetime.timedelta(days=expire_value),
         "hour": lambda: now + datetime.timedelta(hours=expire_value),
         "minute": lambda: now + datetime.timedelta(minutes=expire_value),
         "count": lambda: (now + datetime.timedelta(days=1), expire_value),
-        "forever": lambda: (None, None),  # 修改这里
+        "forever": lambda: (None, None),
     }
 
     if expire_style in expire_styles:
@@ -73,12 +79,11 @@ async def get_expire_info(expire_value: int, expire_style: str) -> Tuple[Optiona
             expired_at, extra = result
             if expire_style == "count":
                 expired_count = extra
-            elif expire_style == "forever":
-                code = await get_random_code(style="string")  # 移动到这里
         else:
             expired_at = result
         if expired_at and expired_at - now > max_timedelta:
-            raise HTTPException(status_code=403, detail=detail)
+            limit_zh, _ = await max_save_times_desc(max_save_seconds)
+            raise HTTPException(status_code=403, detail=f"{limit_zh}，可换用其他方式")
     else:
         expired_at = now + datetime.timedelta(days=1)
 
@@ -88,27 +93,33 @@ async def get_expire_info(expire_value: int, expire_style: str) -> Tuple[Optiona
     return expired_at, expired_count, used_count, code
 
 
-async def get_random_code(style="num") -> str:
-    """获取随机字符串"""
+def get_code_generate_type() -> str:
+    code_generate_type = getattr(settings, "code_generate_type", "secret")
+    if code_generate_type in {"secret", "string"}:
+        return "secret"
+    return "number"
+
+
+async def get_random_code(style: str | None = None) -> str:
+    code_style = style or get_code_generate_type()
+    if code_style == "num":
+        code_style = "number"
+    if code_style == "string":
+        code_style = "secret"
+
     while True:
-        code = await get_random_num() if style == "num" else await get_random_string()
+        code = (
+            await get_random_num()
+            if code_style == "number"
+            else await get_random_string()
+        )
         if not await FileCodes.filter(code=code).exists():
-            return code
-
-
-async def calculate_file_hash(file: UploadFile, chunk_size=1024 * 1024) -> str:
-    sha = hashlib.sha256()
-    await file.seek(0)
-    while True:
-        chunk = await file.read(chunk_size)
-        if not chunk:
-            break
-        sha.update(chunk)
-    await file.seek(0)
-    return sha.hexdigest()
+            return str(code)
 
 
 ip_limit = {
-    "error": IPRateLimit(count=settings.errorCount, minutes=settings.errorMinute),
-    "upload": IPRateLimit(count=settings.uploadCount, minutes=settings.uploadMinute),
+    "error": IPRateLimit(count=settings.error_count, minutes=settings.error_minute),
+    "metadata": IPRateLimit(count=settings.error_count, minutes=settings.error_minute),
+    "upload": IPRateLimit(count=settings.upload_count, minutes=settings.upload_minute),
+    "login": IPRateLimit(count=settings.login_count, minutes=settings.login_minute),
 }

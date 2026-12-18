@@ -462,24 +462,16 @@
 
     <script>
         // Inject global values (this will be substituted by the backend)
-        window.FILE_METADATA = {
-            code: "{{code}}",
-            key: "{{key}}",
-            filename: "{{filename}}",
-            size: "{{size}}",
-            created_at: "{{created_at}}",
-            preview_type: "{{preview_type}}",
-            download_url: "{{download_url}}"
-        };
+        window.FILE_METADATA = {{file_metadata_json}};
         // The text content for markdown, code or plain text
-        window.FILE_CONTENT = `{{file_content_escaped}}`;
+        window.FILE_CONTENT = {{file_content_json}};
 
         document.addEventListener("DOMContentLoaded", function() {
             const meta = window.FILE_METADATA;
             
             // 1. Populate topbar info
             document.getElementById("display-name").innerText = meta.filename;
-            document.getElementById("display-meta").innerHTML = `文件大小: ${meta.size} &bull; 分享时间: ${meta.created_at}`;
+            document.getElementById("display-meta").textContent = `文件大小: ${meta.size} \u2022 分享时间: ${meta.created_at}`;
             
             // Set download URL
             const dlAnchor = document.getElementById("download-anchor");

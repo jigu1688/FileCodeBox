@@ -1,9 +1,8 @@
 version: "3.8"
-
 services:
   file-code-box:
     container_name: file-code-box
-    # 支持本地快速构建，能够一键打包包含您最新修改代码的专属镜像
+    # 支持本地快速构建，能够一键打包包含最新修改代码的专属镜像
     build:
       context: .
       dockerfile: Dockerfile
@@ -13,11 +12,19 @@ services:
     volumes:
       # 【本地目录持久化】：将容器内的数据目录持久化挂载到当前工作区下的 ./data 中，方便随时直接备份、迁移和管理
       - ./data:/app/data:rw
-    environment:
-      - TZ=Asia/Shanghai
-      # 您可以在这里添加其他环境变量，例如：
-      # - PORT=12345
-      # - DATABASE_URL=sqlite:///app/data/filecodebox.db
+      # NAS 已有文件：把共享目录挂到 /app/data/local，即可在后台「本地分享」里生成提取码，无需再上传
+      # - /volume1/share:/app/data/local:ro
     restart: unless-stopped
     ports:
       - "12345:12345"
+    environment:
+      - TZ=Asia/Shanghai
+      - APP_ENV=production
+      - LOG_LEVEL=warning
+      - ACCESS_LOG=false
+      - WORKERS=1
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

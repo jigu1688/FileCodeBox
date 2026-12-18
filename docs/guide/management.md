@@ -4,16 +4,21 @@ FileCodeBox 提供了功能完善的管理面板，让管理员可以方便地�
 
 ## 访问管理面板
 
+<p align="center">
+  <img src="/screenshots/login.webp" alt="管理登录" width="640" />
+</p>
+
 ### 登录方式
 
-管理面板位于 `/admin` 路径。访问方式：
+管理面板位于 `/#/admin`（前端 Hash 路由）。访问方式：
 
-1. 在浏览器中访问 `http://your-domain.com/admin`
-2. 输入管理员密码（`admin_token` 配置项的值）
-3. 点击登录按钮
+1. 首次访问站点时，按初始化页面设置管理员密码
+2. 在浏览器中访问 `http://your-domain.com/#/admin`
+3. 输入管理员密码（`admin_token` 配置项的值）
+4. 点击登录按钮
 
 ::: tip 提示
-默认管理员密码是 `FileCodeBox2023`。请务必在生产环境中修改此密码，详见 [安全设置](/guide/security)。
+未初始化时会自动进入初始化页面。生产环境请先完成初始化，再开放公网访问。
 :::
 
 ### 显示管理入口
@@ -22,10 +27,10 @@ FileCodeBox 提供了功能完善的管理面板，让管理员可以方便地�
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |--------|------|--------|------|
-| `showAdminAddr` | int | `0` | 是否在首页显示管理入口（1=显示，0=隐藏） |
+| `show_admin_addr` | int | `0` | 是否在首页显示管理入口（1=显示，0=隐藏） |
 
 ::: warning 安全建议
-在公开服务中，建议保持 `showAdminAddr` 为 `0`，通过直接访问 `/admin` 路径进入管理面板，减少被恶意扫描的风险。
+在公开服务中，建议保持 `show_admin_addr` 为 `0`，通过直接访问 `/#/admin` 进入管理面板。隐藏入口不是访问控制，仍须使用强密码。
 :::
 
 ### 认证机制
@@ -37,6 +42,10 @@ FileCodeBox 提供了功能完善的管理面板，让管理员可以方便地�
 3. Token 用于验证管理员身份，确保只有授权用户可以访问管理功能
 
 ## 仪表盘
+
+<p align="center">
+  <img src="/screenshots/dashboard.webp" alt="管理仪表盘" width="860" />
+</p>
 
 登录后首先看到的是仪表盘页面，展示系统的整体运行状态。
 
@@ -65,6 +74,10 @@ FileCodeBox 提供了功能完善的管理面板，让管理员可以方便地�
 :::
 
 ## 文件管理
+
+<p align="center">
+  <img src="/screenshots/files.webp" alt="文件管理" width="860" />
+</p>
 
 ### 文件列表
 
@@ -152,51 +165,56 @@ FileCodeBox 提供了功能完善的管理面板，让管理员可以方便地�
 
 ## 本地文件管理
 
-除了管理已分享的文件，管理面板还提供了本地文件管理功能，用于管理 `data/local` 目录中的文件。
+除了管理已分享的文件，管理面板还提供「本地分享」页面，用于浏览 `data/local`（含子目录）里的文件并生成提取码。
+
+把 NAS 共享目录挂到容器的 `/app/data/local` 后，即可指定内部文件夹中的文件生成提取码，无需再下载后上传。
+
+```yaml
+volumes:
+  - fcb-data:/app/data:rw
+  # 只读挂载 NAS 分享目录，供后台浏览并生成提取码
+  - /volume1/share:/app/data/local:ro
+```
 
 ### 查看本地文件
 
-本地文件列表显示 `data/local` 目录中的所有文件：
+后台「本地分享」支持进入子目录。列表接口：
 
-| 信息 | 说明 |
+```
+GET /admin/local/lists?path=movies
+```
+
+`path` 为相对 `data/local` 的目录，留空表示根目录。返回：
+
+| 字段 | 说明 |
 |------|------|
-| 文件名 | 文件的完整名称 |
-| 创建时间 | 文件的创建时间 |
-| 文件大小 | 文件大小（字节） |
+| `path` | 当前目录 |
+| `parent` | 上级目录 |
+| `truncated` | 是否因条目过多被截断 |
+| `items[].type` | `dir` 或 `file` |
+| `items[].path` | 相对 `data/local` 的路径，分享时作为 `filename` |
 
 ### 分享本地文件
 
-可以将本地文件快速分享：
-
-1. 在本地文件列表中选择要分享的文件
+1. 进入目标子目录，选择文件
 2. 设置过期方式和过期值
-3. 点击分享按钮
-4. 系统生成提取码
+3. 点击生成提取码
+
+分享是**零拷贝引用**：不会把文件复制进 `data/share`，也不占用快递柜存储配额。提取码过期或在文件管理中删除记录，**不会删除 NAS 原文件**。
 
 **分享参数：**
 
 | 参数 | 说明 |
 |------|------|
-| `filename` | 要分享的文件名 |
+| `filename` | 相对 `data/local` 的路径，如 `movies/a.mp4` |
 | `expire_style` | 过期方式（day/hour/minute/forever/count） |
 | `expire_value` | 过期值（天数/小时数/分钟数/下载次数） |
 
-### 删除本地文件
-
-可以删除 `data/local` 目录中的文件：
-
-1. 在本地文件列表中找到要删除的文件
-2. 点击删除按钮
-3. 确认删除
-
-::: tip 使用场景
-本地文件管理功能适用于：
-- 批量上传文件到服务器后进行分享
-- 管理通过其他方式上传到服务器的文件
-- 清理不需要的本地文件
-:::
-
 ## 系统设置
+
+<p align="center">
+  <img src="/screenshots/settings.webp" alt="系统设置" width="860" />
+</p>
 
 ### 查看配置
 
@@ -222,15 +240,15 @@ FileCodeBox 提供了功能完善的管理面板，让管理员可以方便地�
 | 类别 | 配置项示例 |
 |------|------------|
 | 基础设置 | `name`, `description`, `keywords`, `notify_title`, `notify_content` |
-| 上传设置 | `uploadSize`, `uploadMinute`, `uploadCount`, `openUpload`, `enableChunk` |
-| 过期设置 | `expireStyle`, `max_save_seconds` |
-| 主题设置 | `themesSelect`, `opacity`, `background` |
-| 安全设置 | `admin_token`, `showAdminAddr`, `errorMinute`, `errorCount` |
+| 上传设置 | `upload_size`, `upload_minute`, `upload_count`, `open_upload`, `enable_chunk` |
+| 过期设置 | `expire_style`, `max_save_seconds` |
+| 主题设置 | `themes_select`, `opacity`, `background` |
+| 安全设置 | `admin_token`, `show_admin_addr`, `error_minute`, `error_count` |
 | 存储设置 | `file_storage`, `storage_path` 及各存储后端的配置 |
 
 ::: warning 注意
 - `admin_token`（管理员密码）不能设置为空
-- `themesChoices`（主题列表）不可通过管理面板修改
+- `themes_choices`（主题列表）不可通过管理面板修改
 - 修改存储设置后，已有文件不会自动迁移
 :::
 
@@ -320,7 +338,7 @@ Content-Type: application/json
 
 **获取本地文件列表**
 ```
-GET /admin/local/lists
+GET /admin/local/lists?path=movies
 Authorization: Bearer <token>
 ```
 
@@ -331,7 +349,7 @@ Authorization: Bearer <token>
 Content-Type: application/json
 
 {
-    "filename": "example.txt"
+    "filename": "movies/example.txt"
 }
 ```
 
@@ -342,7 +360,7 @@ Authorization: Bearer <token>
 Content-Type: application/json
 
 {
-    "filename": "example.txt",
+    "filename": "movies/example.txt",
     "expire_style": "day",
     "expire_value": 7
 }
@@ -364,7 +382,7 @@ Content-Type: application/json
 
 {
     "admin_token": "new-password",
-    "uploadSize": 52428800
+    "upload_size": 52428800
 }
 ```
 
@@ -384,7 +402,7 @@ Content-Type: application/json
 -- 查看当前配置
 SELECT * FROM keyvalue WHERE key = 'settings';
 
--- 或者删除配置，恢复默认密码
+-- 或者删除配置，重启后重新进入初始化流程
 DELETE FROM keyvalue WHERE key = 'settings';
 ```
 

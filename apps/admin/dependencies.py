@@ -2,152 +2,67 @@
 # @Author  : Lan
 # @File    : depends.py
 # @Software: PyCharm
-from fastapi import Header, HTTPException, Depends
+
+from fastapi import Header
 from fastapi.requests import Request
-import base64
-import hmac
-import json
-import time
-from core.settings import settings
-from apps.admin.services import FileService, ConfigService, LocalFileService
+
+from apps.admin.services import ConfigService, FileService, LocalFileService
+from apps.base.auth import (
+    _extract_bearer_token,
+    _get_jwt_secret,
+    _require_admin_payload,
+    create_token,
+    get_admin_session_expire_seconds,
+    share_required_login,
+    verify_token,
+)
+
+# 认证原语（JWT 创建/校验、Bearer 提取、分享上传门控）已下沉 apps.base.auth
+# ——base 分享面与本模块共同消费，留在 base 避免 base→admin 反向依赖。
+# 此处 re-export 保持既有 import 路径兼容（tests/admin.views 等）。
+
+__all__ = [
+    "_extract_bearer_token",
+    "_get_jwt_secret",
+    "_require_admin_payload",
+    "ADMIN_PUBLIC_ENDPOINTS",
+    "admin_required",
+    "create_token",
+    "get_admin_session",
+    "get_admin_session_expire_seconds",
+    "get_config_service",
+    "get_file_service",
+    "get_local_file_service",
+    "share_required_login",
+    "verify_token",
+]
 
 
-def create_token(data: dict, expires_in: int = 3600 * 24 * 30) -> str:
-    """
-    创建JWT token
-    :param data: 数据负载
-    :param expires_in: 过期时间(秒)
-    """
-    header = base64.b64encode(
-        json.dumps({"alg": "HS256", "typ": "JWT"}).encode()
-    ).decode()
-    payload = base64.b64encode(
-        json.dumps({**data, "exp": int(time.time()) + expires_in}).encode()
-    ).decode()
-
-    signature = hmac.new(
-        settings.jwt_secret.encode(), f"{header}.{payload}".encode(), "sha256"
-    ).digest()
-    signature = base64.b64encode(signature).decode()
-
-    return f"{header}.{payload}.{signature}"
+def get_admin_session(authorization: str = Header(default=None)) -> dict:
+    token = _extract_bearer_token(authorization)
+    payload = _require_admin_payload(authorization)
+    return {
+        "id": "admin",
+        "username": "admin",
+        "token": token,
+        "token_type": "Bearer",
+        "expires_at": payload.get("exp"),
+    }
 
 
-def verify_token(token: str) -> dict:
-    """
-    验证JWT token
-    :param token: JWT token
-    :return: 解码后的数据
-    """
-    try:
-        if token:
-            token = token.replace(" ", "+")
-        header_b64, payload_b64, signature_b64 = token.split(".")
-
-        # 验证签名
-        expected_signature = hmac.new(
-            settings.jwt_secret.encode(),
-            f"{header_b64}.{payload_b64}".encode(),
-            "sha256",
-        ).digest()
-        expected_signature_b64 = base64.b64encode(expected_signature).decode()
-
-        if signature_b64 != expected_signature_b64:
-            raise ValueError("无效的签名")
-
-        # 解码payload
-        payload = json.loads(base64.b64decode(payload_b64))
-
-        # 检查是否过期
-        if payload.get("exp", 0) < time.time():
-            raise ValueError("token已过期")
-
-        return payload
-    except Exception as e:
-        raise ValueError(f"token验证失败: {str(e)}")
+ADMIN_PUBLIC_ENDPOINTS = {("POST", "/admin/login")}
 
 
 async def admin_required(
     authorization: str = Header(default=None),
-    token: str = None,
-    request: Request = None,
+    request: Request = None,  # type: ignore[assignment]  # FastAPI 运行时注入 Request；可选语义由下方 if request 判断
 ):
     """
     验证管理员权限
     """
-    try:
-        is_admin = False
-        
-        # 1. 尝试从 Header 获取 token
-        if authorization and authorization.startswith("Bearer "):
-            try:
-                jwt_token = authorization.split(" ")[1]
-                payload = verify_token(jwt_token)
-                is_admin = payload.get("is_admin", False)
-            except ValueError:
-                pass
-
-        # 2. 如果 Header 无效或不存在，尝试从 query parameter 获取 token
-        if not is_admin and token:
-            try:
-                payload = verify_token(token)
-                is_admin = payload.get("is_admin", False)
-            except ValueError:
-                pass
-
-        # 3. 兜底尝试直接从 request 的 query params 获取 token
-        if not is_admin and request and "token" in request.query_params:
-            try:
-                payload = verify_token(request.query_params["token"])
-                is_admin = payload.get("is_admin", False)
-            except ValueError:
-                pass
-
-        if request and request.url.path.startswith("/share/"):
-            if not settings.openUpload and not is_admin:
-                raise HTTPException(
-                    status_code=403, detail="本站未开启游客上传，如需上传请先登录后台"
-                )
-        else:
-            if not is_admin:
-                raise HTTPException(status_code=401, detail="未授权或授权校验失败")
-        return is_admin
-    except ValueError as e:
-        raise HTTPException(status_code=401, detail=str(e))
-
-
-
-async def share_required_login(
-    authorization: str = Header(default=None), request: Request = None
-):
-    """
-    验证分享上传权限
-    
-    当settings.openUpload为False时，要求用户必须登录并具有管理员权限
-    当settings.openUpload为True时，允许游客上传
-    
-    :param authorization: 认证头信息
-    :param request: 请求对象
-    :return: 验证结果
-    """
-    if not settings.openUpload:
-        try:
-            if not authorization or not authorization.startswith("Bearer "):
-                raise HTTPException(
-                    status_code=403, detail="本站未开启游客上传，如需上传请先登录后台"
-                )
-            
-            token = authorization.split(" ")[1]
-            try:
-                payload = verify_token(token)
-                if not payload.get("is_admin", False):
-                    raise HTTPException(status_code=401, detail="未授权或授权校验失败")
-            except ValueError as e:
-                raise HTTPException(status_code=401, detail=str(e))
-        except Exception as e:
-            raise HTTPException(status_code=401, detail="认证失败：" + str(e))
-
-    return True
+    if request and (request.method, request.url.path) in ADMIN_PUBLIC_ENDPOINTS:
+        return None
+    return _require_admin_payload(authorization)
 
 
 async def get_file_service():

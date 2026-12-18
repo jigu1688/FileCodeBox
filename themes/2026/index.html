@@ -1245,8 +1245,9 @@
                     document.getElementById('site-desc').innerText = systemConfig.description || '开箱即用的文件快传系统';
                     
                     // Update upload size limit label
-                    if (systemConfig.uploadSize) {
-                        const sizeMB = (systemConfig.uploadSize / (1024 * 1024)).toFixed(0);
+                    const maxUploadSize = systemConfig.upload_size ?? systemConfig.uploadSize;
+                    if (maxUploadSize) {
+                        const sizeMB = (maxUploadSize / (1024 * 1024)).toFixed(0);
                         document.getElementById('upload-box-size-limit').innerText = `最大支持上传 ${sizeMB}MB 文件`;
                     }
                 }
@@ -1348,8 +1349,9 @@
                 }
 
                 // Check file size if config is loaded
-                if (systemConfig && systemConfig.uploadSize && selectedFile.size > systemConfig.uploadSize) {
-                    showToast(`文件超过大小限制，最大允许 ${formatBytes(systemConfig.uploadSize)}`, "error");
+                const maxUploadSize = systemConfig ? (systemConfig.upload_size ?? systemConfig.uploadSize) : 0;
+                if (maxUploadSize && selectedFile.size > maxUploadSize) {
+                    showToast(`文件超过大小限制，最大允许 ${formatBytes(maxUploadSize)}`, "error");
                     return;
                 }
 
@@ -1525,8 +1527,9 @@
             document.getElementById('text-content').value = '';
             document.getElementById('upload-area').style.borderColor = 'rgba(255, 255, 255, 0.12)';
             document.getElementById('upload-box-title').innerText = '拖拽文件至此 或 点击上传';
-            if (systemConfig && systemConfig.uploadSize) {
-                const sizeMB = (systemConfig.uploadSize / (1024 * 1024)).toFixed(0);
+            const maxUploadSize = systemConfig ? (systemConfig.upload_size ?? systemConfig.uploadSize) : 0;
+            if (maxUploadSize) {
+                const sizeMB = (maxUploadSize / (1024 * 1024)).toFixed(0);
                 document.getElementById('upload-box-size-limit').innerText = `最大支持上传 ${sizeMB}MB 文件`;
             } else {
                 document.getElementById('upload-box-size-limit').innerText = '最大支持上传 10MB 文件';

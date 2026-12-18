@@ -1,9 +1,13 @@
+from typing import Any
 # @Time    : 2023/8/15 09:51
 # @Author  : Lan
 # @File    : settings.py
 # @Software: PyCharm
-import os
 from pathlib import Path
+
+ADMIN_SESSION_EXPIRE_DEFAULT = 30 * 24 * 60 * 60
+ADMIN_SESSION_EXPIRE_MIN = 24 * 60 * 60
+ADMIN_SESSION_EXPIRE_MAX = 365 * 24 * 60 * 60
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 data_root = BASE_DIR / "data"
@@ -11,10 +15,10 @@ data_root = BASE_DIR / "data"
 if not data_root.exists():
     data_root.mkdir(parents=True, exist_ok=True)
 
-DEFAULT_CONFIG = {
-    "database_url": os.getenv("DATABASE_URL", ""),
+DEFAULT_CONFIG: dict[str, Any] = {
     "file_storage": "local",
     "storage_path": "",
+    "storage_limit": 0,
     "name": "文件快递柜 - FileCodeBox",
     "description": "开箱即用的文件快传系统",
     "notify_title": "系统通知",
@@ -28,6 +32,7 @@ DEFAULT_CONFIG = {
     "s3_region_name": "auto",
     "s3_signature_version": "s3v2",
     "s3_hostname": "",
+    "s3_addressing_style": "auto",
     "s3_proxy": 0,
     "max_save_seconds": 0,
     "aws_session_token": "",
@@ -39,19 +44,24 @@ DEFAULT_CONFIG = {
     "onedrive_proxy": 0,
     "webdav_root_path": "filebox_storage",
     "webdav_proxy": 0,
-    "admin_token": "FileCodeBox2023",
-    "openUpload": 1,
-    "uploadSize": 1024 * 1024 * 10,
-    "expireStyle": ["day", "hour", "minute", "forever", "count"],
-    "uploadMinute": 1,
-    "enableChunk": 0,
+    "admin_token": "",
+    "jwt_secret": "",
+    "admin_session_expire": ADMIN_SESSION_EXPIRE_DEFAULT,
+    "open_upload": 1,
+    "mcp_require_token": 0,
+    "upload_size": 1024 * 1024 * 10,
+    "allowed_file_types": ["*"],
+    "expire_style": ["day", "hour", "minute", "forever", "count"],
+    "code_generate_type": "secret",
+    "upload_minute": 1,
+    "enable_chunk": 0,
     "webdav_url": "",
     "webdav_password": "",
     "webdav_username": "",
     "opacity": 0.9,
     "background": "",
-    "uploadCount": 10,
-    "themesChoices": [
+    "upload_count": 10,
+    "themes_choices": [
         {
             "name": "2023",
             "key": "themes/2023",
@@ -71,16 +81,19 @@ DEFAULT_CONFIG = {
             "version": "1.0",
         },
     ],
-    "themesSelect": "themes/2024",
-    "errorMinute": 1,
-    "errorCount": 1,
-    "serverWorkers": 1,
-    "serverHost": "0.0.0.0",
-    "serverPort": 12345,
-    "showAdminAddr": 0,
-    "robotsText": "User-agent: *\nDisallow: /",
-    "trust_proxies": 0,
-    "jwt_secret": "",
+    "themes_select": "themes/2024",
+    "error_minute": 1,
+    "error_count": 10,
+    "login_count": 5,
+    "login_minute": 15,
+    "server_workers": 1,
+    "server_host": "0.0.0.0",
+    "server_port": 12345,
+    "show_admin_addr": 0,
+    "robots_text": "User-agent: *\nDisallow: /",
+    "trusted_proxies": [],
+    "chunk_expire_hours": 24,
+    "opendal_scheme": "s3",
 }
 
 
@@ -103,6 +116,14 @@ class Settings:
             super().__setattr__(key, value)
         else:
             self.user_config[key] = value
+
+    def unknown_keys(self, config: dict) -> list[str]:
+        """Keys in `config` that DEFAULT_CONFIG does not define.
+
+        Unknown keys silently fall through __getattr__ and crash later at the
+        usage site; callers (refresh_settings) surface them at load time.
+        """
+        return sorted(k for k in config if k not in self.default_config)
 
     def items(self):
         return {**self.default_config, **self.user_config}.items()
