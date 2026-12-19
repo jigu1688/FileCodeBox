@@ -3,26 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>文件在线预览 - FileCodeBox</title>
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Highlight.js for Code Highlighting -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () {
+            try {
+                var mode = localStorage.getItem('colorMode') || 'system';
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+                var root = document.documentElement;
+                root.dataset.themeMode = mode;
+                root.classList.toggle('dark', isDark);
+                root.classList.toggle('light', !isDark && mode === 'light');
+                var meta = document.querySelector('meta[name="color-scheme"]');
+                if (meta) meta.setAttribute('content', mode === 'system' ? 'light dark' : mode);
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Highlight.js themes swapped dynamically for light/dark parity -->
+    <link id="hljs-theme-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <link id="hljs-theme-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" disabled>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <!-- Marked.js for Markdown Rendering -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/11.1.1/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
     <style>
         :root {
-            --bg-color: #0b0f19;
-            --panel-bg: rgba(22, 30, 49, 0.6);
-            --panel-border: rgba(255, 255, 255, 0.08);
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --accent: #6366f1;
-            --accent-glow: rgba(99, 102, 241, 0.25);
-            --success: #10b981;
-            --error: #ef4444;
-            --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            color-scheme: light;
+            --color-page: #f5f5f7;
+            --color-surface: #ffffff;
+            --color-surface-muted: #f4f4f5;
+            --color-code-bg: #fafafa;
+            --color-text: #18181b;
+            --color-text-strong: #09090b;
+            --color-text-muted: #52525b;
+            --color-text-subtle: #71717a;
+            --color-border: #e4e4e7;
+            --color-border-strong: #a1a1aa;
+            --color-accent: #18181b;
+            --color-accent-contrast: #ffffff;
+            --color-scrollbar: #a1a1aa;
+            --shadow-panel: 0 22px 54px -36px rgba(24, 24, 27, 0.24);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not(.light) {
+                color-scheme: dark;
+                --color-page: #101012;
+                --color-surface: #18181b;
+                --color-surface-muted: #27272a;
+                --color-code-bg: #0d1117;
+                --color-text: #e4e4e7;
+                --color-text-strong: #fafafa;
+                --color-text-muted: #a1a1aa;
+                --color-text-subtle: #71717a;
+                --color-border: #3f3f46;
+                --color-border-strong: #71717a;
+                --color-accent: #f4f4f5;
+                --color-accent-contrast: #09090b;
+                --color-scrollbar: #52525b;
+                --shadow-panel: 0 22px 54px -36px rgba(0, 0, 0, 0.55);
+            }
+        }
+
+        :root.dark {
+            color-scheme: dark;
+            --color-page: #101012;
+            --color-surface: #18181b;
+            --color-surface-muted: #27272a;
+            --color-code-bg: #0d1117;
+            --color-text: #e4e4e7;
+            --color-text-strong: #fafafa;
+            --color-text-muted: #a1a1aa;
+            --color-text-subtle: #71717a;
+            --color-border: #3f3f46;
+            --color-border-strong: #71717a;
+            --color-accent: #f4f4f5;
+            --color-accent-contrast: #09090b;
+            --color-scrollbar: #52525b;
+            --shadow-panel: 0 22px 54px -36px rgba(0, 0, 0, 0.55);
         }
 
         * {
@@ -32,70 +90,89 @@
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+            background-color: var(--color-page);
+            color: var(--color-text);
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(at 10% 20%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
-                radial-gradient(at 90% 80%, rgba(139, 92, 246, 0.1) 0px, transparent 50%);
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Top Header Navigation */
+        /* Header */
         header {
-            background: rgba(11, 15, 25, 0.7);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--panel-border);
-            padding: 16px 24px;
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: 12px 20px;
             position: sticky;
             top: 0;
             z-index: 100;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 16px;
         }
 
         .header-left {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
+            min-width: 0;
+            flex: 1;
         }
 
-        .back-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--panel-border);
-            color: var(--text-primary);
-            padding: 8px 16px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
+        .header-right {
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-shrink: 0;
         }
 
-        .back-btn:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.15);
-            transform: translateX(-2px);
+        .back-btn,
+        .icon-btn {
+            height: 36px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            padding: 0 12px;
+        }
+
+        .icon-btn {
+            width: 36px;
+        }
+
+        .back-btn:hover,
+        .icon-btn:hover {
+            background-color: var(--color-surface-muted);
+            border-color: var(--color-border-strong);
+            color: var(--color-text-strong);
         }
 
         .file-info {
             display: flex;
             flex-direction: column;
-            max-width: 400px;
+            min-width: 0;
         }
 
         .file-name {
-            font-family: 'Outfit', sans-serif;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
+            color: var(--color-text-strong);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -103,37 +180,47 @@
 
         .file-meta {
             font-size: 12px;
-            color: var(--text-secondary);
+            color: var(--color-text-subtle);
             margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .btn-download {
-            background: var(--accent);
-            color: white;
+            height: 36px;
+            background-color: var(--color-accent);
+            color: var(--color-accent-contrast);
             border: none;
-            padding: 10px 20px;
-            border-radius: 12px;
-            font-size: 14px;
+            padding: 0 16px;
+            border-radius: 10px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+            justify-content: center;
+            gap: 6px;
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
         }
 
         .btn-download:hover {
-            box-shadow: 0 0 20px var(--accent-glow);
-            opacity: 0.95;
-            transform: translateY(-1px);
+            opacity: 0.9;
+        }
+
+        .back-btn:focus-visible,
+        .icon-btn:focus-visible,
+        .btn-download:focus-visible {
+            outline: 2px solid var(--color-border-strong);
+            outline-offset: 2px;
         }
 
         /* Main Workspace */
         main {
             flex: 1;
-            padding: 30px;
+            padding: 24px 20px 36px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -141,28 +228,25 @@
 
         .preview-container {
             width: 100%;
-            max-width: 1000px;
-            min-height: 500px;
-            background: var(--panel-bg);
-            border: 1px solid var(--panel-border);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
-            box-shadow: var(--card-shadow);
-            padding: 24px;
+            max-width: 1040px;
+            min-height: 460px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            box-shadow: var(--shadow-panel);
+            padding: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            position: relative;
-            animation: fadeIn 0.4s ease-out;
+            animation: panelIn 0.24s ease-out;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Render Sections */
         .preview-content {
             width: 100%;
             display: none;
@@ -172,202 +256,262 @@
             display: block;
         }
 
-        /* 1. Image Preview */
+        /* 1. Image */
         .image-wrapper {
             display: flex;
             justify-content: center;
             align-items: center;
-            max-height: 70vh;
+            max-height: 74vh;
             overflow: hidden;
-            border-radius: 16px;
+            border-radius: 12px;
+            background-color: var(--color-surface-muted);
         }
 
         .image-wrapper img {
             max-width: 100%;
-            max-height: 70vh;
+            max-height: 74vh;
             object-fit: contain;
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .image-wrapper img:hover {
-            transform: scale(1.02);
-        }
-
-        /* 2. Video Preview */
+        /* 2. Video */
         .video-wrapper video {
             width: 100%;
-            max-height: 70vh;
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-height: 74vh;
+            border-radius: 12px;
+            background-color: #000000;
             outline: none;
         }
 
-        /* 3. Audio Preview */
+        /* 3. Audio */
         .audio-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 20px;
-            padding: 40px;
+            background-color: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 36px 28px;
             text-align: center;
-            max-width: 500px;
+            max-width: 480px;
             margin: 0 auto;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
 
         .audio-icon-container {
-            width: 80px;
-            height: 80px;
-            background: rgba(99, 102, 241, 0.1);
-            border-radius: 50%;
+            width: 64px;
+            height: 64px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 24px;
-            color: var(--accent);
-        }
-
-        .audio-wave {
-            display: flex;
-            justify-content: center;
-            gap: 4px;
-            height: 30px;
-            margin-bottom: 24px;
-            align-items: center;
-        }
-
-        .wave-bar {
-            width: 4px;
-            height: 100%;
-            background-color: var(--accent);
-            border-radius: 2px;
-            animation: wave 1.2s ease-in-out infinite alternate;
-        }
-
-        .wave-bar:nth-child(2) { animation-delay: 0.2s; height: 60%; }
-        .wave-bar:nth-child(3) { animation-delay: 0.4s; height: 80%; }
-        .wave-bar:nth-child(4) { animation-delay: 0.1s; height: 40%; }
-        .wave-bar:nth-child(5) { animation-delay: 0.3s; height: 70%; }
-
-        @keyframes wave {
-            from { transform: scaleY(0.3); }
-            to { transform: scaleY(1); }
+            margin: 0 auto 20px;
+            color: var(--color-text-strong);
         }
 
         .audio-card audio {
             width: 100%;
-            margin-top: 15px;
-            outline: none;
+            margin-top: 18px;
         }
 
-        /* 4. PDF Preview */
+        /* 4. PDF */
         .pdf-wrapper iframe {
             width: 100%;
-            height: 70vh;
-            border: none;
-            border-radius: 16px;
-            background: white;
+            height: 74vh;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background-color: #ffffff;
         }
 
-        /* 5. Code & Text Preview */
+        /* 5. Code & Text */
         .code-wrapper {
-            background: #0f141c;
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            max-height: 70vh;
-            overflow-y: auto;
-            position: relative;
+            background-color: var(--color-code-bg);
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            max-height: 74vh;
+            overflow: auto;
         }
 
         .code-wrapper pre {
             margin: 0;
-            padding: 20px;
-            font-family: 'Consolas', 'Courier New', Courier, monospace;
-            font-size: 14px;
-            line-height: 1.5;
+            padding: 18px 20px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            white-space: pre;
         }
 
-        /* 6. Markdown Preview */
+        .code-wrapper code.hljs {
+            background: transparent;
+            padding: 0;
+        }
+
+        /* 6. Markdown */
         .markdown-wrapper {
-            background: rgba(255, 255, 255, 0.01);
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            border-radius: 16px;
-            padding: 30px;
-            max-height: 70vh;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 28px 32px;
+            max-height: 74vh;
             overflow-y: auto;
-            line-height: 1.6;
+            line-height: 1.7;
+            font-size: 14px;
+            color: var(--color-text);
         }
 
-        .markdown-wrapper h1, .markdown-wrapper h2, .markdown-wrapper h3 {
-            margin-top: 24px;
-            margin-bottom: 12px;
-            font-weight: 600;
+        .markdown-wrapper h1,
+        .markdown-wrapper h2,
+        .markdown-wrapper h3,
+        .markdown-wrapper h4 {
+            color: var(--color-text-strong);
+            margin-top: 22px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            line-height: 1.3;
         }
 
-        .markdown-wrapper p {
-            margin-bottom: 16px;
-            color: var(--text-secondary);
+        .markdown-wrapper h1:first-child,
+        .markdown-wrapper h2:first-child {
+            margin-top: 0;
+        }
+
+        .markdown-wrapper h1 {
+            font-size: 22px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .markdown-wrapper h2 {
+            font-size: 18px;
+        }
+
+        .markdown-wrapper p,
+        .markdown-wrapper ul,
+        .markdown-wrapper ol,
+        .markdown-wrapper blockquote {
+            margin-bottom: 14px;
+        }
+
+        .markdown-wrapper ul,
+        .markdown-wrapper ol {
+            padding-left: 22px;
+        }
+
+        .markdown-wrapper blockquote {
+            border-left: 3px solid var(--color-border-strong);
+            padding-left: 14px;
+            color: var(--color-text-muted);
         }
 
         .markdown-wrapper code {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 3px 6px;
-            border-radius: 4px;
-            font-size: 85%;
+            background-color: var(--color-surface-muted);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 88%;
         }
 
         .markdown-wrapper pre {
-            background: #0f141c;
-            padding: 16px;
-            border-radius: 12px;
-            margin-bottom: 16px;
+            background-color: var(--color-code-bg);
+            border: 1px solid var(--color-border);
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 14px;
             overflow-x: auto;
         }
 
-        /* 7. Fallback Page */
+        .markdown-wrapper pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        .markdown-wrapper a {
+            color: var(--color-text-strong);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .markdown-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+        }
+
+        .markdown-wrapper th,
+        .markdown-wrapper td {
+            border: 1px solid var(--color-border);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .markdown-wrapper th {
+            background-color: var(--color-surface-muted);
+            font-weight: 600;
+        }
+
+        /* 7. Fallback */
         .fallback-card {
             text-align: center;
-            max-width: 450px;
-            padding: 40px;
+            max-width: 420px;
+            padding: 36px 20px;
+            margin: 0 auto;
         }
 
         .fallback-icon {
-            color: var(--text-secondary);
-            margin-bottom: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background-color: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
         }
 
         .fallback-title {
-            font-family: 'Outfit', sans-serif;
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text-strong);
+            margin-bottom: 8px;
         }
 
         .fallback-desc {
-            font-size: 14px;
-            color: var(--text-secondary);
-            margin-bottom: 30px;
-            line-height: 1.5;
+            font-size: 13px;
+            color: var(--color-text-muted);
+            margin-bottom: 24px;
+            line-height: 1.55;
         }
 
-        /* Scrollbar styles */
+        /* Scrollbars */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
 
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.01);
-        }
-
         ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
+            background-color: var(--color-scrollbar);
+            border-radius: 9999px;
+            border: 2px solid transparent;
+            background-clip: content-box;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
+        @media (max-width: 640px) {
+            header {
+                padding: 10px 12px;
+            }
+            .back-btn span {
+                display: none;
+            }
+            main {
+                padding: 14px 10px 24px;
+            }
+            .preview-container {
+                padding: 12px;
+                border-radius: 16px;
+                min-height: 360px;
+            }
+            .markdown-wrapper {
+                padding: 18px 16px;
+            }
         }
     </style>
 </head>
@@ -376,18 +520,21 @@
     <header>
         <div class="header-left">
             <a href="/" class="back-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                返回快递柜
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                <span>返回快递柜</span>
             </a>
             <div class="file-info">
                 <span class="file-name" id="display-name">加载中...</span>
                 <span class="file-meta" id="display-meta">文件大小: -- &bull; 分享时间: --</span>
             </div>
         </div>
-        <a href="#" class="btn-download" id="download-anchor">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            直接下载
-        </a>
+        <div class="header-right">
+            <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换主题模式" title="切换主题模式"></button>
+            <a href="#" class="btn-download" id="download-anchor">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                直接下载
+            </a>
+        </div>
     </header>
 
     <main>
@@ -409,17 +556,10 @@
             <!-- 3. Audio Preview Section -->
             <div class="preview-content" id="section-audio">
                 <div class="audio-card">
-                    <div class="audio-icon-container">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                    <div class="audio-icon-container" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                     </div>
-                    <div class="audio-wave">
-                        <div class="wave-bar"></div>
-                        <div class="wave-bar"></div>
-                        <div class="wave-bar"></div>
-                        <div class="wave-bar"></div>
-                        <div class="wave-bar"></div>
-                    </div>
-                    <p style="font-size: 15px; font-weight: 500; color: var(--text-primary);" id="audio-title">音频播放器</p>
+                    <p style="font-size: 15px; font-weight: 600; color: var(--color-text-strong); word-break: break-word;" id="audio-title">音频播放器</p>
                     <audio id="el-audio" controls src=""></audio>
                 </div>
             </div>
@@ -446,13 +586,13 @@
             <!-- 7. Fallback Preview Section -->
             <div class="preview-content" id="section-fallback">
                 <div class="fallback-card">
-                    <div class="fallback-icon">
-                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    <div class="fallback-icon" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
                     </div>
                     <h4 class="fallback-title">暂无在线预览</h4>
-                    <p class="fallback-desc">此文件格式暂不支持在线预览。请直接点击上方或下方的“直接下载”按钮将文件保存到本地后查看。</p>
-                    <a href="#" class="btn-download" style="margin: 0 auto; display: inline-flex;" id="download-fallback-anchor">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <p class="fallback-desc">此文件格式暂不支持在线预览，请下载到本地后查看。</p>
+                    <a href="#" class="btn-download" id="download-fallback-anchor">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         直接下载文件
                     </a>
                 </div>
@@ -461,25 +601,67 @@
     </main>
 
     <script>
-        // Inject global values (this will be substituted by the backend)
+        // Inject global values (substituted by backend)
         window.FILE_METADATA = {{file_metadata_json}};
-        // The text content for markdown, code or plain text
         window.FILE_CONTENT = {{file_content_json}};
+
+        (function setupThemeToggle() {
+            const btn = document.getElementById("theme-toggle");
+            const lightSheet = document.getElementById("hljs-theme-light");
+            const darkSheet = document.getElementById("hljs-theme-dark");
+            const icons = {
+                light: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+                dark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+                system: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>'
+            };
+            const labels = { light: '浅色模式', dark: '深色模式', system: '跟随系统' };
+
+            function applyMode(mode) {
+                try { localStorage.setItem('colorMode', mode); } catch (e) {}
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+                const root = document.documentElement;
+                root.dataset.themeMode = mode;
+                root.classList.toggle('dark', isDark);
+                root.classList.toggle('light', !isDark && mode === 'light');
+                const meta = document.querySelector('meta[name="color-scheme"]');
+                if (meta) meta.setAttribute('content', mode === 'system' ? 'light dark' : mode);
+                if (lightSheet) lightSheet.disabled = isDark;
+                if (darkSheet) darkSheet.disabled = !isDark;
+                btn.innerHTML = icons[mode] || icons.system;
+                btn.title = labels[mode] || labels.system;
+                btn.setAttribute('aria-label', '切换主题（当前：' + (labels[mode] || labels.system) + '）');
+            }
+
+            applyMode(document.documentElement.dataset.themeMode || 'system');
+
+            btn.addEventListener('click', () => {
+                const current = document.documentElement.dataset.themeMode || 'system';
+                const next = current === 'light' ? 'dark' : (current === 'dark' ? 'system' : 'light');
+                applyMode(next);
+            });
+
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if ((document.documentElement.dataset.themeMode || 'system') === 'system') {
+                        applyMode('system');
+                    }
+                });
+            }
+        })();
 
         document.addEventListener("DOMContentLoaded", function() {
             const meta = window.FILE_METADATA;
-            
-            // 1. Populate topbar info
-            document.getElementById("display-name").innerText = meta.filename;
+
+            document.getElementById("display-name").textContent = meta.filename;
+            document.title = `${meta.filename} - 在线预览`;
             document.getElementById("display-meta").textContent = `文件大小: ${meta.size} \u2022 分享时间: ${meta.created_at}`;
-            
-            // Set download URL
+
             const dlAnchor = document.getElementById("download-anchor");
             const dlFallbackAnchor = document.getElementById("download-fallback-anchor");
             dlAnchor.href = meta.download_url;
             dlFallbackAnchor.href = meta.download_url;
 
-            // 2. Render appropriate section
             const type = meta.preview_type;
             const targetSection = document.getElementById(`section-${type}`);
             if (targetSection) {
@@ -488,25 +670,24 @@
                 document.getElementById("section-fallback").classList.add("active");
             }
 
-            // 3. Render specific elements
             if (type === "image") {
                 document.getElementById("el-image").src = meta.download_url;
             } else if (type === "video") {
                 document.getElementById("el-video").src = meta.download_url;
             } else if (type === "audio") {
                 document.getElementById("el-audio").src = meta.download_url;
-                document.getElementById("audio-title").innerText = meta.filename;
+                document.getElementById("audio-title").textContent = meta.filename;
             } else if (type === "pdf") {
                 document.getElementById("el-pdf").src = meta.download_url;
             } else if (type === "code") {
                 const codeEl = document.getElementById("el-code");
                 codeEl.textContent = window.FILE_CONTENT;
-                
-                // Detect extension for language mapping
-                const ext = meta.filename.split('.').pop().toLowerCase();
+
+                const ext = (meta.filename.split('.').pop() || '').toLowerCase();
                 let langClass = "language-plaintext";
                 const langMap = {
                     'js': 'language-javascript',
+                    'ts': 'language-typescript',
                     'py': 'language-python',
                     'html': 'language-xml',
                     'css': 'language-css',
@@ -515,16 +696,37 @@
                     'go': 'language-go',
                     'java': 'language-java',
                     'c': 'language-c',
-                    'cpp': 'language-cpp'
+                    'cpp': 'language-cpp',
+                    'rs': 'language-rust',
+                    'yaml': 'language-yaml',
+                    'yml': 'language-yaml',
+                    'ini': 'language-ini',
+                    'conf': 'language-ini',
+                    'sql': 'language-sql'
                 };
                 if (langMap[ext]) {
                     langClass = langMap[ext];
                 }
                 codeEl.className = `${langClass} hljs`;
-                hljs.highlightElement(codeEl);
+                if (window.hljs && typeof window.hljs.highlightElement === 'function') {
+                    window.hljs.highlightElement(codeEl);
+                }
             } else if (type === "markdown") {
-                const mdHtml = marked.parse(window.FILE_CONTENT);
-                document.getElementById("el-markdown").innerHTML = mdHtml;
+                const mdTarget = document.getElementById("el-markdown");
+                if (window.marked && typeof window.marked.parse === 'function') {
+                    const mdHtml = window.marked.parse(window.FILE_CONTENT || "");
+                    if (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
+                        mdTarget.innerHTML = window.DOMPurify.sanitize(mdHtml);
+                    } else {
+                        const pre = document.createElement("pre");
+                        pre.textContent = window.FILE_CONTENT || "";
+                        mdTarget.appendChild(pre);
+                    }
+                } else {
+                    const pre = document.createElement("pre");
+                    pre.textContent = window.FILE_CONTENT || "";
+                    mdTarget.appendChild(pre);
+                }
             }
         });
     </script>

@@ -3,20 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>文件收集柜 - 提交文件</title>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var mode = localStorage.getItem('colorMode') || 'system';
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+                var root = document.documentElement;
+                root.dataset.themeMode = mode;
+                root.classList.toggle('dark', isDark);
+                root.classList.toggle('light', !isDark && mode === 'light');
+                var meta = document.querySelector('meta[name="color-scheme"]');
+                if (meta) meta.setAttribute('content', mode === 'system' ? 'light dark' : mode);
+            } catch (e) {}
+        })();
+    </script>
     <style>
         :root {
-            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-            --panel-bg: rgba(30, 41, 59, 0.45);
-            --panel-border: rgba(255, 255, 255, 0.08);
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --accent: #6366f1;
-            --accent-glow: rgba(99, 102, 241, 0.3);
-            --success: #10b981;
-            --error: #ef4444;
+            color-scheme: light;
+            --color-page: #f5f5f7;
+            --color-surface: #ffffff;
+            --color-surface-muted: #f4f4f5;
+            --color-surface-input: #ffffff;
+            --color-text: #18181b;
+            --color-text-strong: #09090b;
+            --color-text-muted: #52525b;
+            --color-text-subtle: #71717a;
+            --color-border: #e4e4e7;
+            --color-border-strong: #a1a1aa;
+            --color-accent: #18181b;
+            --color-accent-contrast: #ffffff;
+            --color-danger: #dc2626;
+            --color-danger-bg: rgba(220, 38, 38, 0.08);
+            --color-danger-border: rgba(220, 38, 38, 0.22);
+            --color-warning: #d97706;
+            --color-warning-bg: rgba(217, 119, 6, 0.1);
+            --color-success: #047857;
+            --color-success-bg: rgba(4, 120, 87, 0.09);
+            --color-success-border: rgba(4, 120, 87, 0.2);
+            --color-scrollbar: #a1a1aa;
+            --shadow-panel: 0 22px 54px -36px rgba(24, 24, 27, 0.28);
+            --shadow-control: 0 1px 2px rgba(9, 9, 11, 0.04);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not(.light) {
+                color-scheme: dark;
+                --color-page: #101012;
+                --color-surface: #18181b;
+                --color-surface-muted: #27272a;
+                --color-surface-input: #09090b;
+                --color-text: #e4e4e7;
+                --color-text-strong: #fafafa;
+                --color-text-muted: #a1a1aa;
+                --color-text-subtle: #71717a;
+                --color-border: #3f3f46;
+                --color-border-strong: #71717a;
+                --color-accent: #f4f4f5;
+                --color-accent-contrast: #09090b;
+                --color-danger: #f87171;
+                --color-danger-bg: rgba(248, 113, 113, 0.12);
+                --color-danger-border: rgba(248, 113, 113, 0.28);
+                --color-warning: #fbbf24;
+                --color-warning-bg: rgba(251, 191, 36, 0.12);
+                --color-success: #34d399;
+                --color-success-bg: rgba(52, 211, 153, 0.12);
+                --color-success-border: rgba(52, 211, 153, 0.26);
+                --color-scrollbar: #52525b;
+                --shadow-panel: 0 22px 54px -36px rgba(0, 0, 0, 0.55);
+                --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.25);
+            }
+        }
+
+        :root.dark {
+            color-scheme: dark;
+            --color-page: #101012;
+            --color-surface: #18181b;
+            --color-surface-muted: #27272a;
+            --color-surface-input: #09090b;
+            --color-text: #e4e4e7;
+            --color-text-strong: #fafafa;
+            --color-text-muted: #a1a1aa;
+            --color-text-subtle: #71717a;
+            --color-border: #3f3f46;
+            --color-border-strong: #71717a;
+            --color-accent: #f4f4f5;
+            --color-accent-contrast: #09090b;
+            --color-danger: #f87171;
+            --color-danger-bg: rgba(248, 113, 113, 0.12);
+            --color-danger-border: rgba(248, 113, 113, 0.28);
+            --color-warning: #fbbf24;
+            --color-warning-bg: rgba(251, 191, 36, 0.12);
+            --color-success: #34d399;
+            --color-success-bg: rgba(52, 211, 153, 0.12);
+            --color-success-border: rgba(52, 211, 153, 0.26);
+            --color-scrollbar: #52525b;
+            --shadow-panel: 0 22px 54px -36px rgba(0, 0, 0, 0.55);
+            --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.25);
         }
 
         * {
@@ -26,158 +111,262 @@
         }
 
         body {
-            font-family: 'Outfit', 'Inter', sans-serif;
-            background: var(--bg-gradient);
-            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+            background-color: var(--color-page);
+            color: var(--color-text);
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            padding: 20px;
-            overflow-x: hidden;
+            justify-content: center;
+            padding: 72px 16px 32px;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Glassmorphism Container */
+        ::selection {
+            background-color: rgba(113, 113, 122, 0.22);
+        }
+
+        /* Floating Top Actions */
+        .top-actions {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            left: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .top-actions > * {
+            pointer-events: auto;
+        }
+
+        .pill-link,
+        .icon-btn {
+            height: 36px;
+            border-radius: 9999px;
+            border: 1px solid var(--color-border);
+            background-color: var(--color-surface);
+            color: var(--color-text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: var(--shadow-control);
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .pill-link {
+            padding: 0 14px;
+        }
+
+        .icon-btn {
+            width: 36px;
+        }
+
+        .pill-link:hover,
+        .icon-btn:hover {
+            background-color: var(--color-surface-muted);
+            color: var(--color-text-strong);
+            border-color: var(--color-border-strong);
+        }
+
+        .pill-link:focus-visible,
+        .icon-btn:focus-visible,
+        .btn:focus-visible,
+        .dropzone:focus-visible {
+            outline: 2px solid var(--color-border-strong);
+            outline-offset: 2px;
+        }
+
+        /* Main Card */
         .container {
             width: 100%;
-            max-width: 580px;
-            background: var(--panel-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--panel-border);
+            max-width: 520px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
             border-radius: 24px;
-            padding: 35px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            padding: 36px 32px;
+            box-shadow: var(--shadow-panel);
+            animation: panelIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Box Title Area */
+        /* Header */
         .header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 28px;
+        }
+
+        .brand-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background-color: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-strong);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
         }
 
         .header h1 {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--color-text-strong);
             margin-bottom: 8px;
-            background: linear-gradient(to right, #a5b4fc, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            word-break: break-word;
         }
 
         .header p {
-            color: var(--text-secondary);
+            color: var(--color-text-muted);
             font-size: 14px;
-            line-height: 1.5;
+            line-height: 1.55;
+            word-break: break-word;
         }
 
         .info-tags {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 10px;
-            margin-top: 15px;
+            gap: 8px;
+            margin-top: 16px;
         }
 
         .tag {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            background-color: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
             border-radius: 8px;
             padding: 4px 10px;
-            font-size: 11px;
-            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--color-text-muted);
         }
 
-        /* Drag and Drop Zone */
+        /* Dropzone */
         .dropzone {
-            border: 2px dashed rgba(99, 102, 241, 0.3);
-            background: rgba(99, 102, 241, 0.02);
+            border: 1.5px dashed var(--color-border-strong);
+            background-color: var(--color-surface-muted);
             border-radius: 16px;
-            padding: 40px 20px;
+            padding: 36px 20px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 25px;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+        }
+
+        .dropzone:hover {
+            border-color: var(--color-text-muted);
         }
 
         .dropzone.dragover {
-            border-color: var(--accent);
-            background: rgba(99, 102, 241, 0.08);
-            box-shadow: 0 0 20px var(--accent-glow);
-            transform: scale(1.02);
+            border-color: var(--color-accent);
+            background-color: var(--color-surface);
+            transform: scale(1.01);
         }
 
         .dropzone svg {
-            width: 48px;
-            height: 48px;
-            fill: none;
-            stroke: var(--accent);
-            stroke-width: 1.5;
-            margin-bottom: 15px;
-            transition: transform 0.3s ease;
+            width: 36px;
+            height: 36px;
+            color: var(--color-text-muted);
+            margin-bottom: 12px;
+            transition: transform 0.16s ease, color 0.16s ease;
         }
 
         .dropzone.dragover svg {
-            transform: translateY(-5px) scale(1.1);
+            color: var(--color-text-strong);
+            transform: translateY(-2px);
         }
 
         .dropzone p {
-            font-size: 15px;
-            color: var(--text-primary);
+            font-size: 14px;
+            color: var(--color-text);
             font-weight: 500;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
-        .dropzone span {
-            font-size: 13px;
-            color: var(--text-secondary);
+        .dropzone .dropzone-accent {
+            color: var(--color-text-strong);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .dropzone .dropzone-hint {
+            font-size: 12px;
+            color: var(--color-text-subtle);
         }
 
         .file-input {
             display: none;
         }
 
-        /* File List Area */
+        /* Toast Banner */
+        .notice-bar {
+            display: none;
+            margin-top: 16px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--color-danger-border);
+            background-color: var(--color-danger-bg);
+            color: var(--color-danger);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .notice-bar.show {
+            display: block;
+        }
+
+        /* File List */
         .file-list {
-            margin-top: 20px;
-            max-height: 250px;
+            margin-top: 18px;
+            max-height: 260px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            padding-right: 4px;
+            gap: 10px;
+            padding-right: 2px;
+        }
+
+        .file-list:empty {
+            display: none;
         }
 
         .file-list::-webkit-scrollbar {
-            width: 6px;
+            width: 5px;
         }
+
         .file-list::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
+            background-color: var(--color-scrollbar);
+            border-radius: 9999px;
         }
 
         .file-item {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background-color: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
             border-radius: 12px;
-            padding: 14px;
+            padding: 12px 14px;
             display: flex;
             flex-direction: column;
             gap: 8px;
-            position: relative;
-            animation: slideIn 0.3s ease forwards;
+            animation: slideIn 0.2s ease;
         }
 
         @keyframes slideIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -185,41 +374,70 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
+        }
+
+        .file-meta-group {
+            min-width: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
         .file-name {
             font-size: 13px;
             font-weight: 500;
-            color: var(--text-primary);
+            color: var(--color-text-strong);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 70%;
         }
 
         .file-size {
-            font-size: 11px;
-            color: var(--text-secondary);
+            font-size: 12px;
+            color: var(--color-text-subtle);
+            font-variant-numeric: tabular-nums;
         }
 
         .file-status {
-            font-size: 11px;
+            flex-shrink: 0;
+            font-size: 12px;
             font-weight: 600;
-            padding: 2px 8px;
-            border-radius: 6px;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        
-        .status-waiting { color: #eab308; background: rgba(234, 179, 8, 0.1); }
-        .status-uploading { color: #3b82f6; background: rgba(59, 130, 246, 0.1); }
-        .status-success { color: var(--success); background: rgba(16, 185, 129, 0.1); }
-        .status-error { color: var(--error); background: rgba(239, 68, 68, 0.1); }
 
-        /* Progress Bar */
+        .status-waiting {
+            color: var(--color-warning);
+            background-color: var(--color-warning-bg);
+        }
+
+        .status-uploading {
+            color: var(--color-text-strong);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+        }
+
+        .status-success {
+            color: var(--color-success);
+            background-color: var(--color-success-bg);
+        }
+
+        .status-error {
+            color: var(--color-danger);
+            background-color: var(--color-danger-bg);
+        }
+
         .progress-bar-container {
             width: 100%;
             height: 4px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 2px;
+            background-color: var(--color-border);
+            border-radius: 9999px;
             overflow: hidden;
             display: none;
         }
@@ -227,157 +445,237 @@
         .progress-bar {
             width: 0%;
             height: 100%;
-            background: var(--accent);
-            border-radius: 2px;
-            transition: width 0.1s ease;
+            background-color: var(--color-accent);
+            border-radius: 9999px;
+            transition: width 0.12s ease;
         }
 
-        /* Error/Expired Overlay */
-        .error-state {
-            text-align: center;
-            padding: 40px 20px;
+        /* State Views */
+        .state-screen {
             display: none;
+            text-align: center;
+            padding: 20px 8px 8px;
         }
 
-        .error-state svg {
-            width: 60px;
-            height: 60px;
-            stroke: var(--error);
-            fill: none;
-            stroke-width: 1.5;
-            margin-bottom: 20px;
+        .state-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .error-state h2 {
+        .state-icon.error {
+            background-color: var(--color-danger-bg);
+            border: 1px solid var(--color-danger-border);
+            color: var(--color-danger);
+        }
+
+        .state-icon.success {
+            background-color: var(--color-success-bg);
+            border: 1px solid var(--color-success-border);
+            color: var(--color-success);
+        }
+
+        .state-screen h2 {
             font-size: 20px;
-            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--color-text-strong);
+            margin-bottom: 8px;
         }
 
-        .error-state p {
-            color: var(--text-secondary);
+        .state-screen p {
+            color: var(--color-text-muted);
             font-size: 14px;
-            margin-bottom: 25px;
+            line-height: 1.55;
+            margin-bottom: 24px;
         }
 
-        /* Complete Screen */
-        .complete-screen {
-            display: none;
-            text-align: center;
-            padding: 40px 20px;
-        }
-
-        .complete-screen svg {
-            width: 64px;
-            height: 64px;
-            stroke: var(--success);
-            fill: none;
-            stroke-width: 1.5;
-            margin-bottom: 20px;
-            animation: scaleUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes scaleUp {
-            from { transform: scale(0.6); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        .complete-screen h2 {
-            font-size: 22px;
-            margin-bottom: 10px;
-        }
-
-        .complete-screen p {
-            color: var(--text-secondary);
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
+        /* Buttons */
         .btn {
-            background: var(--accent);
-            color: #fff;
-            border: none;
+            background-color: var(--color-accent);
+            color: var(--color-accent-contrast);
+            border: 1px solid transparent;
             border-radius: 12px;
-            padding: 12px 24px;
+            padding: 11px 22px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.15s ease, transform 0.12s ease;
         }
 
         .btn:hover {
-            box-shadow: 0 0 15px var(--accent-glow);
-            opacity: 0.95;
-            transform: translateY(-1px);
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.99);
         }
 
         .btn-subtle {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: var(--text-primary);
-            border-radius: 12px;
-            padding: 12px 24px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
         }
 
         .btn-subtle:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background-color: var(--color-surface-muted);
+            opacity: 1;
         }
 
-        .upload-section {
-            display: block;
+        .card-footer-links {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--color-text-subtle);
+        }
+
+        .card-footer-links a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .card-footer-links a:hover {
+            color: var(--color-text-strong);
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 68px 12px 24px;
+            }
+            .container {
+                padding: 28px 20px;
+                border-radius: 20px;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="container" id="main-container">
+<div class="top-actions">
+    <a href="/" class="pill-link">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        返回快递柜
+    </a>
+    <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换主题模式" title="切换主题模式"></button>
+</div>
+
+<main class="container" id="main-container">
     <!-- 正常上传状态 -->
     <div class="upload-section" id="upload-section">
         <div class="header">
+            <div class="brand-badge" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            </div>
             <h1 id="box-name">正在加载收集柜...</h1>
             <p id="box-desc">请稍候</p>
             <div class="info-tags" id="box-tags"></div>
         </div>
 
-        <div class="dropzone" id="dropzone">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择或拖拽文件上传">
             <input type="file" id="file-input" class="file-input" multiple>
-            <svg viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
             </svg>
-            <p>拖拽文件到这里，或者<span>点击选择文件</span></p>
+            <p>拖拽文件到这里，或 <span class="dropzone-accent">点击选择文件</span></p>
+            <span class="dropzone-hint">支持同时选择多个文件依次上传</span>
         </div>
 
+        <div class="notice-bar" id="notice-bar" role="alert"></div>
         <div class="file-list" id="file-list"></div>
     </div>
 
     <!-- 错误/失效状态 -->
-    <div class="error-state" id="error-section">
-        <svg viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-        </svg>
+    <div class="state-screen" id="error-section">
+        <div class="state-icon error" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+            </svg>
+        </div>
         <h2 id="error-title">收集柜无效</h2>
         <p id="error-desc">该链接不存在或已被管理员删除。</p>
+        <a href="/" class="btn btn-subtle">返回首页</a>
     </div>
 
     <!-- 成功完成状态 -->
-    <div class="complete-screen" id="complete-section">
-        <svg viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <h2>文件上传成功！</h2>
-        <p>您的文件已被安全收集保存。</p>
-        <button class="btn" onclick="resetPage()">继续上传</button>
+    <div class="state-screen" id="complete-section">
+        <div class="state-icon success" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+        </div>
+        <h2>文件上传成功</h2>
+        <p>您的文件已安全提交至收集柜。</p>
+        <button type="button" class="btn" onclick="resetPage()">继续上传</button>
     </div>
-</div>
+
+    <div class="card-footer-links">
+        <a href="/">取件 / 寄件</a>
+        <a href="/collect/admin">收集柜管理</a>
+    </div>
+</main>
 
 <script>
-    const boxCode = window.location.pathname.split("/").pop();
+    // Theme switcher synced with native SPA localStorage('colorMode')
+    (function setupThemeToggle() {
+        const btn = document.getElementById("theme-toggle");
+        const icons = {
+            light: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+            dark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+            system: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>'
+        };
+        const labels = { light: '浅色模式', dark: '深色模式', system: '跟随系统' };
+
+        function applyMode(mode) {
+            try { localStorage.setItem('colorMode', mode); } catch (e) {}
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+            const root = document.documentElement;
+            root.dataset.themeMode = mode;
+            root.classList.toggle('dark', isDark);
+            root.classList.toggle('light', !isDark && mode === 'light');
+            const meta = document.querySelector('meta[name="color-scheme"]');
+            if (meta) meta.setAttribute('content', mode === 'system' ? 'light dark' : mode);
+            btn.innerHTML = icons[mode] || icons.system;
+            btn.title = labels[mode] || labels.system;
+            btn.setAttribute('aria-label', '切换主题（当前：' + (labels[mode] || labels.system) + '）');
+        }
+
+        const initial = (document.documentElement.dataset.themeMode) || 'system';
+        applyMode(initial);
+
+        btn.addEventListener('click', () => {
+            const current = document.documentElement.dataset.themeMode || 'system';
+            const next = current === 'light' ? 'dark' : (current === 'dark' ? 'system' : 'light');
+            applyMode(next);
+        });
+
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                if ((document.documentElement.dataset.themeMode || 'system') === 'system') {
+                    applyMode('system');
+                }
+            });
+        }
+    })();
+
+    const boxCode = window.location.pathname.split("/").filter(Boolean).pop();
     let boxSettings = null;
     let uploadQueue = [];
     let isUploading = false;
+    let noticeTimer = null;
 
     // Elements
     const uploadSection = document.getElementById("upload-section");
@@ -386,15 +684,35 @@
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("file-input");
     const fileList = document.getElementById("file-list");
+    const noticeBar = document.getElementById("notice-bar");
+
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return "";
+        return String(text)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function showNotice(msg) {
+        noticeBar.textContent = msg;
+        noticeBar.classList.add("show");
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => {
+            noticeBar.classList.remove("show");
+        }, 5000);
+    }
 
     // Load Box Info
     async function loadBoxInfo() {
         try {
-            const res = await fetch(`/api/collect/${boxCode}`);
+            const res = await fetch(`/api/collect/${encodeURIComponent(boxCode)}`);
             const data = await res.json();
-            
+
             if (data.code !== 200 || !data.detail) {
-                showError("收集柜不可用", data.detail || "链接已过期或未开启。");
+                showError("收集柜不可用", typeof data.detail === 'string' ? data.detail : "链接已过期或未开启。");
                 return;
             }
 
@@ -406,22 +724,30 @@
     }
 
     function renderBoxHeader() {
-        document.getElementById("box-name").innerText = boxSettings.name;
-        document.getElementById("box-desc").innerText = boxSettings.description || "管理员暂未提供描述说明。";
-        
+        document.getElementById("box-name").textContent = boxSettings.name;
+        document.getElementById("box-desc").textContent = boxSettings.description || "请选择需要提交的文件。";
+
         const tagsContainer = document.getElementById("box-tags");
         tagsContainer.innerHTML = "";
 
-        // Render rules tags
         if (boxSettings.max_file_size > 0) {
             const sizeLimitMB = (boxSettings.max_file_size / (1024 * 1024)).toFixed(1);
-            tagsContainer.innerHTML += `<div class="tag">单文件限制 ${sizeLimitMB} MB</div>`;
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = `单文件限制 ${sizeLimitMB} MB`;
+            tagsContainer.appendChild(tag);
         }
         if (boxSettings.allowed_extensions) {
-            tagsContainer.innerHTML += `<div class="tag">支持格式: ${boxSettings.allowed_extensions.toUpperCase()}</div>`;
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = `支持格式：${boxSettings.allowed_extensions.toUpperCase()}`;
+            tagsContainer.appendChild(tag);
         }
         if (boxSettings.max_files > 0) {
-            tagsContainer.innerHTML += `<div class="tag">收集上限: ${boxSettings.max_files} 个文件</div>`;
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = `收集上限：${boxSettings.max_files} 个文件`;
+            tagsContainer.appendChild(tag);
         }
     }
 
@@ -429,13 +755,19 @@
         uploadSection.style.display = "none";
         completeSection.style.display = "none";
         errorSection.style.display = "block";
-        document.getElementById("error-title").innerText = title;
-        document.getElementById("error-desc").innerText = desc;
+        document.getElementById("error-title").textContent = title;
+        document.getElementById("error-desc").textContent = desc;
     }
 
     // Drag & Drop Handlers
     dropzone.addEventListener("click", () => fileInput.click());
-    
+    dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fileInput.click();
+        }
+    });
+
     dropzone.addEventListener("dragover", (e) => {
         e.preventDefault();
         dropzone.classList.add("dragover");
@@ -455,34 +787,37 @@
 
     fileInput.addEventListener("change", (e) => {
         handleSelectedFiles(e.target.files);
+        fileInput.value = "";
     });
 
     function handleSelectedFiles(files) {
-        if (!files || files.length === 0) return;
-        
+        if (!files || files.length === 0 || !boxSettings) return;
+
         for (let i = 0; i < files.length; i++) {
             const file = files[i];
-            
+
             // Client-side validations
-            const ext = file.name.split('.').pop().toLowerCase();
+            const parts = file.name.split('.');
+            const ext = parts.length > 1 ? parts.pop().toLowerCase() : '';
             if (boxSettings.allowed_extensions) {
-                const allowed = boxSettings.allowed_extensions.split(',').map(e => e.trim().toLowerCase());
+                const allowed = boxSettings.allowed_extensions.split(',').map(e => e.trim().toLowerCase().replace(/^\./, ''));
                 if (!allowed.includes(ext)) {
-                    alert(`文件 "${file.name}" 格式不支持！只允许: ${boxSettings.allowed_extensions}`);
+                    showNotice(`文件「${file.name}」格式不支持，仅允许：${boxSettings.allowed_extensions}`);
                     continue;
                 }
             }
 
             if (boxSettings.max_file_size > 0 && file.size > boxSettings.max_file_size) {
                 const maxMB = (boxSettings.max_file_size / (1024 * 1024)).toFixed(1);
-                alert(`文件 "${file.name}" 大小超过了单文件限制 (${maxMB} MB)！`);
+                showNotice(`文件「${file.name}」超过单文件大小限制（${maxMB} MB）。`);
                 continue;
             }
 
             // Add to queue
-            const fileId = "file_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5);
+            const fileId = "file_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
             const sizeFormatted = formatBytes(file.size);
-            
+            const safeName = escapeHtml(file.name);
+
             uploadQueue.push({
                 id: fileId,
                 file: file,
@@ -496,8 +831,10 @@
             fileItem.id = fileId;
             fileItem.innerHTML = `
                 <div class="file-info">
-                    <span class="file-name" title="${file.name}">${file.name}</span>
-                    <span class="file-size">${sizeFormatted}</span>
+                    <div class="file-meta-group">
+                        <span class="file-name" title="${safeName}">${safeName}</span>
+                        <span class="file-size">${escapeHtml(sizeFormatted)}</span>
+                    </div>
                     <span class="file-status status-waiting">排队中</span>
                 </div>
                 <div class="progress-bar-container" id="progress-container-${fileId}">
@@ -506,16 +843,15 @@
             `;
             fileList.appendChild(fileItem);
         }
-        
+
         processQueue();
     }
 
     async function processQueue() {
         if (isUploading) return;
-        
+
         const next = uploadQueue.find(item => item.status === 'waiting');
         if (!next) {
-            // Check if all finished successfully
             const hasActiveUploads = uploadQueue.some(item => ['waiting', 'uploading'].includes(item.status));
             if (!hasActiveUploads && uploadQueue.length > 0) {
                 const allSuccess = uploadQueue.every(item => item.status === 'success');
@@ -523,7 +859,7 @@
                     setTimeout(() => {
                         uploadSection.style.display = "none";
                         completeSection.style.display = "block";
-                    }, 800);
+                    }, 700);
                 }
             }
             return;
@@ -531,28 +867,28 @@
 
         isUploading = true;
         next.status = 'uploading';
-        
+
         const fileItemEl = document.getElementById(next.id);
         const statusEl = fileItemEl.querySelector(".file-status");
         const progressContainer = document.getElementById(`progress-container-${next.id}`);
         const progressBar = document.getElementById(`progress-bar-${next.id}`);
-        
+
         statusEl.className = "file-status status-uploading";
-        statusEl.innerText = "上传中";
+        statusEl.textContent = "上传中";
         progressContainer.style.display = "block";
 
-        // Perform Upload using XHR for progress tracking
         const formData = new FormData();
         formData.append("file", next.file);
 
         const xhr = new XMLHttpRequest();
-        xhr.open("POST", `/api/collect/${boxCode}/upload`, true);
+        xhr.open("POST", `/api/collect/${encodeURIComponent(boxCode)}/upload`, true);
 
         xhr.upload.onprogress = (e) => {
             if (e.lengthComputable) {
                 const percent = Math.round((e.loaded / e.total) * 100);
                 next.progress = percent;
                 progressBar.style.width = percent + "%";
+                statusEl.textContent = percent + "%";
             }
         };
 
@@ -563,19 +899,21 @@
                 if (xhr.status === 200 && res.code === 200) {
                     next.status = 'success';
                     statusEl.className = "file-status status-success";
-                    statusEl.innerText = "成功";
-                    progressBar.style.background = "var(--success)";
+                    statusEl.textContent = "已完成";
+                    progressBar.style.width = "100%";
+                    progressBar.style.backgroundColor = "var(--color-success)";
                 } else {
                     next.status = 'error';
                     statusEl.className = "file-status status-error";
-                    statusEl.innerText = res.detail || "失败";
-                    progressBar.style.background = "var(--error)";
+                    statusEl.textContent = (typeof res.detail === 'string' && res.detail) ? res.detail : "失败";
+                    statusEl.title = statusEl.textContent;
+                    progressBar.style.backgroundColor = "var(--color-danger)";
                 }
             } catch (e) {
                 next.status = 'error';
                 statusEl.className = "file-status status-error";
-                statusEl.innerText = "上传错误";
-                progressBar.style.background = "var(--error)";
+                statusEl.textContent = "上传错误";
+                progressBar.style.backgroundColor = "var(--color-danger)";
             }
             processQueue();
         };
@@ -584,8 +922,8 @@
             isUploading = false;
             next.status = 'error';
             statusEl.className = "file-status status-error";
-            statusEl.innerText = "连接断开";
-            progressBar.style.background = "var(--error)";
+            statusEl.textContent = "连接断开";
+            progressBar.style.backgroundColor = "var(--color-danger)";
             processQueue();
         };
 
@@ -595,6 +933,7 @@
     function resetPage() {
         uploadQueue = [];
         fileList.innerHTML = "";
+        noticeBar.classList.remove("show");
         completeSection.style.display = "none";
         uploadSection.style.display = "block";
         loadBoxInfo();
@@ -609,7 +948,6 @@
         return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
     }
 
-    // Init
     loadBoxInfo();
 </script>
 </body>

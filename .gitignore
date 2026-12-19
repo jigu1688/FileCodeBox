@@ -157,6 +157,8 @@ docs/.vitepress/cache/
 AGENTS.md
 
 dist/
-# Frontend themes (built from GitHub during Docker build)
+# Frontend build artifacts (fcb-fronted/ source is tracked)
+fcb-fronted/node_modules/
+fcb-fronted/dist/
 themes/2023/
 themes/2024/

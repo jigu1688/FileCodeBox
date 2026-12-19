@@ -2,8 +2,8 @@
 # 前端产物与 CPU 架构无关，使用原生构建平台避免在 QEMU 中运行 Node/pnpm。
 FROM --platform=$BUILDPLATFORM node:24-alpine AS frontend-builder
 
-ARG FRONTEND_2024_REF=main
 ARG FRONTEND_2023_REF=main
+ARG VCS_REF=unknown
 
 RUN apk add --no-cache git python3 make g++
 
@@ -12,13 +12,11 @@ RUN npm install --global pnpm@9.15.9
 
 WORKDIR /build
 
-# 克隆并构建固定版本的 2024 主题
-RUN git clone --filter=blob:none --no-checkout https://github.com/vastsa/FileCodeBoxFronted.git /build/fronted-2024 && \
-    cd /build/fronted-2024 && \
-    git fetch --depth 1 origin "${FRONTEND_2024_REF}" && \
-    git checkout --detach FETCH_HEAD && \
+# 使用仓库内已升级改造的原生 2024 主题源码构建（无需访问 GitHub）
+COPY fcb-fronted /build/fronted-2024
+RUN cd /build/fronted-2024 && \
     pnpm install --frozen-lockfile --prod=false && \
-    VITE_GIT_COMMIT="$(git rev-parse HEAD)" pnpm run build
+    VITE_GIT_COMMIT="${VCS_REF}" pnpm run build
 
 # 克隆并构建固定版本的 2023 主题
 RUN git clone --filter=blob:none --no-checkout https://github.com/vastsa/FileCodeBoxFronted2023.git /build/fronted-2023 && \
@@ -32,7 +30,7 @@ RUN git clone --filter=blob:none --no-checkout https://github.com/vastsa/FileCod
 FROM python:3.12-slim-bookworm
 ARG APP_VERSION
 ARG VCS_REF=unknown
-ARG FRONTEND_2024_REF=main
+ARG FRONTEND_2024_REF=local
 ARG FRONTEND_2023_REF=main
 ARG PIP_INDEX_URL=""
 LABEL author="Lan"
@@ -57,14 +55,15 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir ${PIP_INDEX_URL:+-i "${PIP_INDEX_URL}"} --require-hashes -r requirements.lock.txt
 
-# 复制项目文件（通过 .dockerignore 排除不必要的文件，保留 themes/2026 等定制主题）
+# 复制项目文件（通过 .dockerignore 排除不必要的文件，保留 themes/2026 等定制主题，移除前端源码）
 COPY . .
+RUN rm -rf fcb-fronted
 
 # 分支镜像使用带提交号的开发版本；正式镜像使用 VERSION 中的版本。
 ENV APP_VERSION="${APP_VERSION}"
 
 # 从构建阶段复制编译好的前端主题
-COPY --from=frontend-builder /build/FileCodeBox/themes/2024 ./themes/2024
+COPY --from=frontend-builder /build/themes/2024 ./themes/2024
 COPY --from=frontend-builder /build/fronted-2023/dist ./themes/2023
 
 # 环境变量配置

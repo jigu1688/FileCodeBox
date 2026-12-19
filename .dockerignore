@@ -43,8 +43,9 @@ htmlcov/
 .DS_Store
 ._*
 
-# Frontend source / upstream built themes (built from GitHub during Docker build)
-fcb-fronted/
+# Frontend build artifacts (fcb-fronted/ source is built in Dockerfile stage 1)
+fcb-fronted/node_modules/
+fcb-fronted/dist/
 themes/2023/
 themes/2024/
 
