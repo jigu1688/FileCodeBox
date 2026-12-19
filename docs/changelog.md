@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.0](https://github.com/jigu1688/FileCodeBox/compare/v2.10.0...v2.11.0) (2026-12-19)
+
+
+### Features
+
+* **ui:** upgrade native themes/2024 frontend and unify standalone pages ([d2815c5](https://github.com/jigu1688/FileCodeBox/commit/d2815c5c7cb54e990bdc496ed3163dc2a813e062))
+
 ## [2.10.0](https://github.com/jigu1688/FileCodeBox/compare/v2.9.4...v2.10.0) (2026-12-18)
 
 
